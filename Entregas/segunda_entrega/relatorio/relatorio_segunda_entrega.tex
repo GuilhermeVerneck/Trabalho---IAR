@@ -14,8 +14,7 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{fancyvrb}
-\usepackage[most]{tcolorbox}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figuras/}}
 \setlength{\parskip}{0.45em}
@@ -25,7 +24,6 @@
 \captionsetup{font=small, labelfont=bf}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \renewcommand{\arraystretch}{1.18}
-\newtcolorbox{decisao}[1]{colback=green!4, colframe=green!40!black, fonttitle=\bfseries, title={#1}, breakable, left=6pt, right=6pt}
 \newcommand{\cod}[1]{\texttt{#1}}
 
 \title{\textbf{Trabalho final: regressão linear múltipla}\\[0.3em]
@@ -36,17 +34,9 @@
 \begin{document}
 \maketitle
 
-\begin{tcolorbox}[colback=gray!5, colframe=gray!50!black, title=\textbf{Resumo}]
-\textbf{Renda e urbanização são as características municipais mais associadas à proporção de nascidos vivos de mães adolescentes.} Municípios mais ricos e mais densos têm proporções menores, e esses efeitos perdem força nos níveis mais altos. O modelo final explica 48,8\% da variação entre 5.103 municípios ($R^2$ ajustado de 0,487).
-\begin{itemize}
-  \item \textbf{Dados:} SINASC 2022 (2.561.922 nascidos vivos) e variáveis municipais do e-Gestor APS, do CNES e do Censo 2022.
-  \item \textbf{Transformações (Box--Tidwell):} raiz de médicos; log de renda, \% rural, população e densidade.
-  \item \textbf{Modelos individuais:} seis variáveis com termo quadrático significativo; o \% rural só com termo linear.
-  \item \textbf{Seleção:} o stepwise pelo p-valor (12 termos) e o critério do $R^2$ ajustado (13 termos) diferem só por um termo não significativo; ficamos com o primeiro.
-  \item \textbf{Multicolinearidade:} VIFs altos só entre $x$ e $x^2$ da mesma variável; entre variáveis diferentes, todos abaixo de 5.
-  \item \textbf{Suposições:} linearidade satisfeita; variância não constante e normalidade violadas (esta de forma leve); independência questionável (regiões). Com erros-padrão robustos, as conclusões se mantêm. O Box--Cox sugeriu $\sqrt{Y}$, que não resolveu o problema; mantivemos Y. Nenhum município é influente.
-\end{itemize}
-\end{tcolorbox}
+\begin{abstract}
+Este trabalho investiga quais características dos municípios brasileiros estão associadas à proporção de nascidos vivos de mães adolescentes em 2022. Os dados vêm do SINASC (2.561.922 nascidos vivos, agrupados pelo município de residência da mãe) e de variáveis municipais do e-Gestor APS, do CNES e do Censo 2022, para 5.103 municípios. As explicativas foram transformadas com base no método de Box--Tidwell, cada uma foi ajustada em modelos linear e quadrático, e o modelo múltiplo foi selecionado por stepwise baseado em p-valores e pelo critério do $R^2$ ajustado. O modelo escolhido explica 48,8\% da variação ($R^2$ ajustado de 0,487). Renda e densidade demográfica são as características mais associadas: municípios mais ricos e mais urbanos têm proporções menores, com efeitos que perdem força nos níveis mais altos. A linearidade foi satisfeita; a variância não constante e a normalidade foram violadas, esta de forma leve, e a independência é questionável por causa da proximidade geográfica entre municípios. Com erros-padrão robustos, as conclusões se mantêm, e nenhum município é influente.
+\end{abstract}
 
 \tableofcontents
 \newpage
@@ -81,11 +71,11 @@ x$_8$ & \cod{dens} & Densidade demográfica (hab/km$^2$) & Território (urbaniza
 \caption{Variáveis. A numeração segue a da primeira entrega. Todas são quantitativas.}
 \end{table}
 
-\begin{decisao}{Duas decisões tomadas antes de modelar}
+Antes de modelar, tomamos duas decisões.
+
 \textbf{Só municípios com pelo menos 30 nascidos vivos.} Num município com 10 nascimentos, cada bebê muda Y em 10 pontos percentuais; com 30, em 3,3 pontos. Abaixo disso, Y mede mais o acaso do que a realidade do município (Figura~\ref{fig:funil}). O corte é pelo número de nascimentos, e não pelo valor de Y, então não seleciona municípios com Y alto ou baixo. Os 466 municípios retirados somam 0,39\% dos nascimentos.
 
 \textbf{O pré-natal não entra.} Ele é medido nas mesmas mães que Y. Mães adolescentes fazem menos consultas, então a relação seria quase automática (Y explicando x, e não o contrário).
-\end{decisao}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.92\textwidth]{fig_funil_1.png}
@@ -170,11 +160,11 @@ Densidade & 0,136 & 0,406 & 0,400 & 0,261 & $-0,25$ \\
 \caption{Verificação complementar: correlação de Y com $(x + c)^\lambda$ numa grade de $\lambda$ de $-3$ a 3.}\label{tab:grade}
 \end{table}
 
-\begin{decisao}{Duas escolhas fora da regra}
+Em duas variáveis, a decisão adotada não é a que a regra indica.
+
 \textbf{Renda: log em vez da potência $-0,5$.} O $\hat\lambda = -0,37$ fica entre $-0,5$ e 0. Escolhemos o vizinho $\lambda = 0$ (log) porque: (1) as duas explicam praticamente o mesmo ($|r|$ de 0,604 e 0,603; $R^2$ ajustado de 0,365 e 0,363); (2) uma potência negativa inverte a ordem da variável ($1/\sqrt{\text{renda}}$ diminui quando a renda aumenta), o que inverte o sinal do coeficiente; (3) com log, o efeito é lido em aumentos percentuais da renda.
 
 \textbf{População: log, embora o Box--Tidwell tenha falhado.} O método falhou numericamente, como na primeira entrega: com populações de 2 mil a 11,5 milhões, as potências testadas geram valores infinitos. Decidimos pelo gráfico e pela grade: na escala original, poucos municípios enormes comprimem os outros, e potências entre 0 e 0,5 melhoram a relação. Adotamos o log porque espalha melhor os municípios no gráfico, foi o candidato indicado na primeira entrega e permite a leitura ``dobrar a população''. Todas essas correlações são fracas (abaixo de 0,15), e a curvatura restante é tratada no item 4.
-\end{decisao}
 
 \begin{table}[H]\centering\small
 \begin{tabular}{llcccc}
@@ -353,7 +343,7 @@ log(densidade) / log(densidade)$^2$ & 10,0 / 13,0 & 10,0 / 13,0 & 1,79 \\
 
 \textbf{Consequências da multicolinearidade, quando existe:} erros-padrão inflados (multiplicados por $\sqrt{VIF}$), estimativas instáveis, testes t com menos poder e sinais que podem mudar. Ela não vicia os coeficientes nem piora o ajuste global ou as previsões.
 
-\begin{decisao}{Escolha: o modelo do stepwise pelo p-valor (12 termos)}
+\textbf{Por que escolhemos o modelo do stepwise pelo p-valor (12 termos).} Comparamos os dois modelos nos quatro pontos do checklist:
 \begin{itemize}
   \item \textbf{$R^2$ ajustado:} praticamente igual (0,48696 contra 0,48698).
   \item \textbf{Significância:} o único termo a mais do outro modelo, raiz(médicos)$^2$, não é significativo (teste F parcial: F = 1,19, p = 0,27).
@@ -361,7 +351,6 @@ log(densidade) / log(densidade)$^2$ & 10,0 / 13,0 & 10,0 / 13,0 & 1,79 \\
   \item \textbf{Relevância:} as sete variáveis estão nos dois modelos.
   \item Pela parcimônia, ficamos com o modelo mais simples. Nele, o único termo com p $\ge$ 0,05 é APS linear (p = 0,09), mantido pela hierarquia porque APS$^2$ é significativo.
 \end{itemize}
-\end{decisao}
 
 %=====================================================================
 \section{Suposições do modelo}\label{sec:8}
@@ -459,9 +448,7 @@ Shapiro--Wilk (W) & 0,992 & 0,978 \\
 \caption{Modelo com $\sqrt{Y}$: resíduos contra ajustados e QQ-Plot.}\label{fig:raiz}
 \end{figure}
 
-\begin{decisao}{Decisão: manter Y na escala original}
-\textbf{Por que transformar a resposta:} para estabilizar a variância, aproximar os erros da normalidade ou tornar a relação mais linear. \textbf{O que $\sqrt{Y}$ resolveu ou atenuou:} a estatística de Breusch--Pagan cai, mas o teste continua rejeitando com folga, e o funil por tamanho do município continua igual. A normalidade piora. A transformação não resolve o problema principal porque a variância não constante vem do número de nascidos, e não da escala de Y; além disso, faria perder a interpretação em pontos percentuais. O $R^2$ dos dois modelos não é comparado, porque as respostas estão em escalas diferentes.
-\end{decisao}
+\textbf{Decisão: manter Y na escala original.} \textbf{Por que transformar a resposta:} para estabilizar a variância, aproximar os erros da normalidade ou tornar a relação mais linear. \textbf{O que $\sqrt{Y}$ resolveu ou atenuou:} a estatística de Breusch--Pagan cai, mas o teste continua rejeitando com folga, e o funil por tamanho do município continua igual. A normalidade piora. A transformação não resolve o problema principal porque a variância não constante vem do número de nascidos, e não da escala de Y; além disso, faria perder a interpretação em pontos percentuais. O $R^2$ dos dois modelos não é comparado, porque as respostas estão em escalas diferentes.
 
 %=====================================================================
 \section{Análise de influência}\label{sec:10}

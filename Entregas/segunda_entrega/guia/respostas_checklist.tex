@@ -45,11 +45,11 @@ Item & Seção do relatório & Página & O que mostrar \\
 \midrule
 1 & Problema investigado & 3--4 & Tabela 1 (variáveis); Figura 1 (por que 30 nascidos) \\
 2 & Análise exploratória & 4 & Figura 2 (dispersão); Tabela 2 (correlações) \\
-3 & Transformações em x & 5--7 & Tabela 3 (Box--Tidwell); Tabela 4 (grade); caixa ``Duas escolhas fora da regra''; Tabela 5 (melhorou?); Figura 3 (antes/depois) \\
+3 & Transformações em x & 5--7 & Tabela 3 (Box--Tidwell); Tabela 4 (grade); parágrafos ``Renda: log em vez da potência $-0,5$'' e ``População: log...''; Tabela 5 (melhorou?); Figura 3 (antes/depois) \\
 4 & Modelos individuais & 8 & Tabela 6 (linear × quadrático); Figura 4 \\
 5 & Modelo inicial & 9 & Tabela 7 (modelo inicial); Tabela 8 (simples × múltipla) \\
 6 & Seleção de variáveis & 10 & Tabela 9 (termos mantidos) \\
-7 & Multicolinearidade e escolha & 10--11 & Tabela 10 (VIF); caixa ``Escolha'' \\
+7 & Multicolinearidade e escolha & 10--11 & Tabela 10 (VIF); parágrafo ``Por que escolhemos o modelo...'' \\
 8 & Suposições & 11--13 & Figura 5 (resíduos); Tabela 11 (testes, $H_0$ e $H_a$); Tabela 12 (resumo); Figura 6 (regiões) \\
 9 & Transformação em Y & 14--15 & Figura 7 (Box--Cox); Tabela 13 (Y × $\sqrt{Y}$); Figura 8 \\
 10 & Influência & 15--16 & Figura 9 (Cook); Tabela 14 (outliers) \\
@@ -80,7 +80,7 @@ Os dados são de 2022: os nascimentos vêm do SINASC (um registro por bebê, agr
 Elas cobrem três eixos que podem estar ligados à gravidez na adolescência: \textbf{acesso à saúde} (cobertura da atenção primária e médicos por habitante, que envolvem planejamento reprodutivo), \textbf{condição socioeconômica} (renda e alfabetização) e \textbf{território} (\% rural, população e densidade, que indicam o grau de urbanização). São as mesmas variáveis da primeira entrega.
 
 O pré-natal ficou de fora de propósito: ele é medido nas mesmas mães, e mães adolescentes fazem menos consultas. A relação seria quase automática, com Y explicando x.
-\onde{seção 1, Tabela 1 e caixa ``Duas decisões''.}
+\onde{seção 1, Tabela 1 e parágrafo ``O pré-natal não entra''.}
 \end{pergunta}
 
 \begin{pergunta}{Por que trocaram o tema da primeira entrega?}
@@ -139,12 +139,12 @@ O valor estimado ($-0,37$) fica entre $-0,5$ e 0, e escolhemos o vizinho 0, que 
   \item \textbf{O log tem leitura natural.} Com log, o efeito é lido em aumentos percentuais: ``10\% a mais de renda''. É a forma natural de comparar renda entre municípios pobres e ricos.
 \end{enumerate}
 O checklist pede para verificar a adequação da transformação, e foi o que fizemos: comparamos as duas e ficamos com a que explica o mesmo e é interpretável.
-\onde{seção 3, caixa ``Duas escolhas fora da regra'' e Tabela 4 (grade, linha da renda).}
+\onde{seção 3, parágrafo ``Renda: log em vez da potência $-0,5$'' e Tabela 4 (grade, linha da renda).}
 \end{pergunta}
 
 \begin{pergunta}{E a população, se o Box--Tidwell falhou?}
 O método falhou por um problema numérico, como na primeira entrega: a população vai de 2 mil a 11,5 milhões, e as potências que ele testa geram números grandes demais. Decidimos pelo gráfico e por uma verificação complementar, uma grade de potências. Na escala original, poucos municípios enormes comprimem todos os outros; potências entre 0 e 0,5 melhoram a relação. Escolhemos o log porque espalha bem os municípios, já tinha sido indicado na primeira entrega e permite dizer ``dobrar a população''. A grade mostra uma correlação um pouco maior com a raiz, mas todas são fracas (abaixo de 0,15), e a curvatura que sobra é tratada com o termo quadrático no item 4.
-\onde{seção 3, caixa ``Duas escolhas fora da regra'' e Tabela 4.}
+\onde{seção 3, parágrafo ``População: log, embora o Box--Tidwell tenha falhado'' e Tabela 4.}
 \end{pergunta}
 
 \begin{pergunta}{A relação linear melhorou?}
@@ -239,7 +239,7 @@ Escolhemos o do stepwise (12 termos), comparando os quatro pontos que o checklis
   \item \textbf{Relevância:} as sete variáveis estão nos dois.
 \end{itemize}
 Como explicam o mesmo, ficamos com o mais simples (parcimônia). O único termo não significativo dele é o termo linear da APS, que fica pela hierarquia porque o quadrado da APS é significativo.
-\onde{seção 7, caixa ``Escolha''.}
+\onde{seção 7, parágrafo ``Por que escolhemos o modelo do stepwise...''.}
 \end{pergunta}
 
 %=====================================================================
@@ -280,7 +280,7 @@ Como alguns municípios têm Y igual a zero e o método exige valores positivos,
 
 \begin{pergunta}{Quais problemas foram solucionados ou atenuados?}
 Quase nenhum. Reajustamos o modelo com $\sqrt{Y}$ e reavaliamos as suposições: a variância continuou não constante (o ``funil'' por tamanho do município ficou igual) e a normalidade piorou. Faz sentido: a variância muda por causa do número de nascidos, e não da escala de Y. Por isso mantivemos Y original, que além disso é lido em pontos percentuais.
-\onde{seção 9, Tabela 13, Figura 8 e caixa ``Decisão''.}
+\onde{seção 9, Tabela 13, Figura 8 e parágrafo ``Decisão: manter Y...''.}
 \end{pergunta}
 
 %=====================================================================
