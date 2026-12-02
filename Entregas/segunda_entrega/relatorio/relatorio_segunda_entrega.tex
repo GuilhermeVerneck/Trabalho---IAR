@@ -48,7 +48,7 @@
   \item \textbf{Roteiro da professora.} (1) exploração com \cod{corrgram} e \cod{GGally}; (2) modelo quadrático para cada variável; (3) seleção de variáveis (\cod{ols\_step\_all\_possible}, \cod{ols\_step\_both\_p}, \cod{ols\_step\_both\_aic}); (4) VIF.
   \item \textbf{Modelo final.} $\hat y = 75,02 - 0,0236\,\text{APS} - 8,26\log(\text{renda}) - 0,041\,\text{alfab} - 0,035\,\text{rural} + 0,40\log(\text{pop}) - 1,57\,(\log\text{dens} - 3,30) + 0,16\,(\log\text{dens} - 3,30)^2$.
   \item \textbf{Leitura principal.} Mantidas as demais variáveis constantes, +10\% na renda acompanham $-0,79$ ponto percentual em Y, e dobrar a densidade (na mediana) acompanha $-1,02$ ponto.
-  \item \textbf{Suposições.} Normalidade com desvio leve; variância não constante (municípios pequenos) e dependência espacial (regiões), ambas moderadas; nenhum município influente. Erros-padrão robustos, mínimos quadrados ponderados e modelos com região mantêm as conclusões.
+  \item \textbf{Suposições.} Normalidade com desvio leve; variância não constante (municípios pequenos) e dependência espacial (regiões), ambas moderadas; nenhum município influente. Com erros-padrão robustos à heterocedasticidade, todos os coeficientes continuam significativos a 5\%.
 \end{itemize}
 \end{tcolorbox}
 
@@ -124,7 +124,7 @@ calculada pelo script \cod{preparo\_base\_sinasc.R} (pasta \cod{segunda\_entrega
 \subsection{Três decisões tomadas antes de modelar}
 
 \begin{decisao}{Decisão 1: base com municípios de pelo menos 30 nascidos vivos (n = 5.103)}
-Num município com 10 nascimentos, cada bebê muda Y em 10 pontos percentuais; com 4, em 25 pontos. Com 30 nascimentos, um bebê muda Y em 3,3 pontos. A Figura~\ref{fig:funil} mostra o efeito: Y oscila muito mais à esquerda, nos municípios pequenos. Saem 466 municípios, que somam só 9.951 nascidos (0,39\% do total). \textbf{O corte é feito pelo número de nascimentos, e não pelo valor de Y}, por isso não seleciona municípios com Y alto ou baixo (o problema do corte em 120\% da primeira entrega). A seção~\ref{sec:robustez} repete o modelo com todos os 5.569 municípios.
+Num município com 10 nascimentos, cada bebê muda Y em 10 pontos percentuais; com 4, em 25 pontos. Com 30 nascimentos, um bebê muda Y em 3,3 pontos. A Figura~\ref{fig:funil} mostra o efeito: Y oscila muito mais à esquerda, nos municípios pequenos. Saem 466 municípios, que somam só 9.951 nascidos (0,39\% do total). \textbf{O corte é feito pelo número de nascimentos, e não pelo valor de Y}, por isso não seleciona municípios com Y alto ou baixo (o problema do corte em 120\% da primeira entrega).
 \end{decisao}
 
 \begin{decisao}{Decisão 2: o pré-natal não entra como variável explicativa}
@@ -157,8 +157,7 @@ Item 3 & Seleção a partir do modelo completo & Decidir quais variáveis ficam 
 Item 4 & VIF & Ver se a correlação entre os x infla os erros-padrão \\
 Extra 1 & Coeficientes simples contra múltiplos & Entender por que os coeficientes mudam \\
 Extra 2 & Curvatura dentro do modelo múltiplo & Decidir onde entra $x^2$, com as outras variáveis presentes \\
-Extra 3 & Modelo final: interpretação, suposições, influência & Responder à pergunta e checar se o modelo é confiável \\
-Extra 4 & Robustez & Ver se as conclusões dependem das escolhas feitas \\
+Extra 3 & Modelo final: interpretação, suposições (com erros-padrão robustos), influência & Responder à pergunta e checar se o modelo é confiável \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -419,12 +418,7 @@ A regressão simples dizia ``municípios rurais têm mais mães adolescentes'', 
 
 \subsection{A curvatura continua quando as outras variáveis estão no modelo?}
 
-Repetimos a pergunta do item 2 dentro do modelo completo, de duas formas: com os \textbf{gráficos de resíduos parciais} (\cod{car::crPlots}), que mostram a relação de Y com cada $x_j$ depois de descontar as demais, e com o \textbf{teste F parcial} de cada termo $(x_j - \bar x_j)^2$ acrescentado ao modelo completo (\cod{anova(modelo\_sem, modelo\_com)}).
-
-\begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{fig_crplots_1.png}
-\caption{Resíduos parciais do modelo completo. Tracejado azul: a reta do modelo. Rosa: curva suave dos pontos. Na renda e na densidade, a curva rosa achata à direita.}
-\end{figure}
+Repetimos a pergunta do item 2 dentro do modelo completo, com o \textbf{teste F parcial} de cada termo $(x_j - \bar x_j)^2$ acrescentado ao modelo completo: \cod{anova(modelo\_sem, modelo\_com)}, como no material ``Regressão múltipla: interpretação e VIF''.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccccc}
@@ -444,7 +438,7 @@ log(pop) & 0,0215 & 0,0006 & 5,8 & 0,016 & $-3,8$ & $+2,8$ \\
 \end{table}
 
 \begin{decisao}{Regra do grupo e decisão: curvatura só na renda e na densidade}
-Acrescentamos curvatura quando ela (1) é significativa no modelo múltiplo, (2) aparece no gráfico de resíduos parciais e (3) aumenta o $R^2$ em pelo menos 0,01. O critério (3) é uma escolha do grupo, pelo princípio da parcimônia: com n grande, o p-valor, o AIC e até o BIC aceitam curvaturas com ganho de 0,001.
+Acrescentamos curvatura quando ela (1) é significativa no modelo múltiplo e (2) aumenta o $R^2$ em pelo menos 0,01. O critério (2) é uma escolha do grupo, pelo princípio da parcimônia: com n grande, o p-valor, o AIC e até o BIC aceitam curvaturas com ganho de 0,001.
 
 Só renda e densidade passam. \textbf{A maior curvatura individual, a da alfabetização, quase desaparece no modelo múltiplo} (de 0,060 para 0,003): o arco do gráfico simples era emprestado da renda ($r = 0,80$) e das outras variáveis. É o melhor exemplo de por que a decisão não pode ser tomada só no item 2.
 \end{decisao}
@@ -471,7 +465,7 @@ Renda em parábola & 10 & 0,4750 & 0,4741 & 29.637 & 29.708 \\
 \end{figure}
 
 \begin{decisao}{Decisão: log(renda)}
-Onde estão quase todos os municípios (renda até cerca de R\$ 2.000), as duas curvas coincidem. Depois do vértice, em R\$ 2.500, \textbf{a parábola é obrigada a subir}: diria que os municípios mais ricos voltam a ter mais mães adolescentes. Mas só 62 municípios (1,2\%) estão nessa faixa, e a faixa de confiança se abre. É um efeito da forma escolhida, não dos dados. O log continua descendo, cada vez mais devagar, como a curva dos resíduos parciais, e ajusta um pouco melhor com um parâmetro a menos (menor AIC e menor BIC).
+Onde estão quase todos os municípios (renda até cerca de R\$ 2.000), as duas curvas coincidem. Depois do vértice, em R\$ 2.500, \textbf{a parábola é obrigada a subir}: diria que os municípios mais ricos voltam a ter mais mães adolescentes. Mas só 62 municípios (1,2\%) estão nessa faixa, e a faixa de confiança se abre. É um efeito da forma escolhida, não dos dados. O log continua descendo, cada vez mais devagar, sem mudar de direção, e ajusta um pouco melhor com um parâmetro a menos (menor AIC e menor BIC).
 
 Ainda resta uma curvatura pequena na escala do log: acrescentar $\log(\text{renda})^2$ aumentaria o $R^2$ em 0,006, abaixo do limite de 0,01. Ela aparece como um leve U nos resíduos contra log(renda) (Figura~\ref{fig:residuos-x}).
 \end{decisao}
@@ -506,7 +500,7 @@ Com a renda em log e a densidade com termo quadrático, repetimos a seleção. M
   \item A contribuição é desprezível: o $R^2$ vai de 0,4776 para 0,4773.
   \item O coeficiente depende de um único município: Faxinal do Soturno (RS), com 31,2 médicos por mil habitantes, mais de 40 vezes a mediana, tem DFBETAS de 1,16 ($> 1$). Sem ele, o p-valor de médicos cai para 0,012.
 \end{enumerate}
-O material da professora alerta para não excluir uma variável \emph{só} pelo p-valor. Aqui há quatro razões, e a seção~\ref{sec:robustez} mostra que manter médicos não muda os outros coeficientes.
+O material da professora alerta para não excluir uma variável \emph{só} pelo p-valor. Aqui há quatro razões. Retirar médicos também quase não mexe nos outros coeficientes; a maior mudança é a da população (0,43 para 0,40).
 
 \textbf{Alfabetização fica} (p = 0,012): passa no stepwise com $\alpha = 5\%$, no AIC e com erros-padrão robustos. Só o BIC a retiraria. Além disso, ela controla o confundimento da renda: sem a alfabetização, parte do efeito da escolaridade seria atribuída à renda, com a qual tem $r = 0,80$.
 \end{decisao}
@@ -603,8 +597,6 @@ log(dens) centrado$^2$ & $+0,160$ \newline ($0,126$; $0,193$) & $\beta > 0$: U, 
 \caption{Y previsto contra a renda e contra a densidade, com as demais variáveis na mediana, com a faixa de confiança de 95\% para a média. A linha vermelha marca o vértice da parábola da densidade.}
 \end{figure}
 
-\textbf{Quanto cada variável contribui.} Sem a densidade (e seu quadrado), o $R^2$ cai 0,103; sem a renda, 0,077. As demais contribuem pouco: \% rural 0,0075, APS 0,0036, log(pop) 0,0027 e alfabetização 0,0006. As quedas não somam o $R^2$ total porque as variáveis são correlacionadas e parte da explicação é compartilhada entre elas.
-
 %=====================================================================
 \section{Verificação das suposições do modelo final}
 %=====================================================================
@@ -657,9 +649,9 @@ Outliers e influência & 2 outliers, ambos pequenos; nenhum município influente
 
 \begin{itemize}
   \item \textbf{Normalidade.} Com n = 5.103, os testes rejeitam até desvios mínimos. O teorema central do limite garante que os testes t e F e os intervalos de confiança dos coeficientes continuam válidos. O que mais depende da normalidade é o intervalo de predição para um município.
-  \item \textbf{Variância constante.} A causa é conhecida: Y é um percentual calculado sobre o número de nascidos, e a variância de uma proporção é $p(1-p)/n$; com poucos nascimentos, ela é maior. A heterocedasticidade \textbf{não enviesa os coeficientes}, mas deixa os erros-padrão de mínimos quadrados imprecisos. Por isso a seção~\ref{sec:robustez} refaz os testes com erros-padrão robustos e com mínimos quadrados ponderados.
-  \item \textbf{Box--Cox.} O $\hat\lambda = 0,61$ sugere transformar Y para algo próximo da raiz quadrada. Não transformamos: a interpretação em pontos percentuais se perderia, e a heterocedasticidade vem do denominador de Y, não da sua escala. Como Box--Cox exige Y $> 0$ e 13 municípios têm Y = 0, o gráfico usou Y + 1.
-  \item \textbf{Independência.} O Durbin--Watson foi criado para séries temporais; aqui a ordem dos dados é a do código IBGE, que agrupa os municípios por UF. A autocorrelação positiva indica que municípios vizinhos têm resíduos parecidos: há \textbf{dependência espacial}, com o modelo subestimando o Norte e superestimando o Sudeste. O efeito prático é que os erros-padrão podem estar um pouco subestimados. A seção~\ref{sec:robustez} acrescenta a região ao modelo.
+  \item \textbf{Variância constante.} A causa é conhecida: Y é um percentual calculado sobre o número de nascidos, e a variância de uma proporção é $p(1-p)/n$; com poucos nascimentos, ela é maior. A heterocedasticidade \textbf{não enviesa os coeficientes}, mas deixa os erros-padrão de mínimos quadrados imprecisos. Por isso refizemos os testes com erros-padrão robustos (seção~\ref{sec:hc3}).
+  \item \textbf{Box--Cox.} O $\hat\lambda = 0,61$ sugere transformar Y para algo próximo da raiz quadrada. Não transformamos: a interpretação em pontos percentuais se perderia, e a heterocedasticidade vem do denominador de Y, não da sua escala. Preferimos manter Y e usar erros-padrão robustos. Como Box--Cox exige Y $> 0$ e 13 municípios têm Y = 0, o gráfico usou Y + 1.
+  \item \textbf{Independência.} O Durbin--Watson foi criado para séries temporais; aqui a ordem dos dados é a do código IBGE, que agrupa os municípios por UF. A autocorrelação positiva indica que municípios vizinhos têm resíduos parecidos: há \textbf{dependência espacial}, com o modelo subestimando o Norte e superestimando o Sudeste. O efeito prático é que os erros-padrão podem estar um pouco subestimados. Incluir a região no modelo é o próximo passo.
   \item \textbf{Outliers.} Rondolândia (MT) tem Y = 2,6\% contra 24,1\% previsto; Bannach (PA), 39,6\% contra 19,4\%. São municípios pequenos (38 e 48 nascidos), compatíveis com o ruído dos percentuais de poucos nascimentos. Não justificam exclusão.
 \end{itemize}
 
@@ -667,6 +659,31 @@ Outliers e influência & 2 outliers, ambos pequenos; nenhum município influente
 \includegraphics[width=0.7\textwidth]{fig_residuos_regiao_1.png}
 \caption{Resíduos do modelo final por região.}
 \end{figure}
+
+\subsection{Erros-padrão robustos à heterocedasticidade (HC3)}\label{sec:hc3}
+
+\begin{conceito}{O que são erros-padrão robustos}
+A fórmula usual do erro-padrão de $\hat\beta_j$ supõe que todos os erros têm a mesma variância $\sigma^2$. Os erros-padrão robustos (tipo HC3, pacote \cod{sandwich}, com \cod{lmtest::coeftest}) são calculados sem essa suposição: usam o resíduo de cada município para estimar a variância dele. Os coeficientes \textbf{não mudam}; mudam só os erros-padrão, os testes t e os p-valores. Se as conclusões se mantêm com eles, a heterocedasticidade não está mudando o que o modelo diz.
+\end{conceito}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+Termo & $\hat\beta$ & EP usual & EP robusto (HC3) & Razão & p usual & p HC3 \\
+\midrule
+APS & $-0,0236$ & 0,0040 & 0,0036 & 0,90 & $3\times10^{-9}$ & $5\times10^{-11}$ \\
+log(renda) & $-8,265$ & 0,302 & 0,309 & 1,02 & $<10^{-16}$ & $<10^{-16}$ \\
+Alfabetização & $-0,041$ & 0,0163 & 0,0174 & 1,07 & 0,012 & 0,019 \\
+\% rural & $-0,0349$ & 0,0041 & 0,0046 & 1,12 & $10^{-17}$ & $2\times10^{-14}$ \\
+log(pop) & $0,399$ & 0,0774 & 0,0739 & 0,95 & $3\times10^{-7}$ & $7\times10^{-8}$ \\
+log(dens) c & $-1,573$ & 0,0527 & 0,0497 & 0,94 & $<10^{-16}$ & $<10^{-16}$ \\
+log(dens) c$^2$ & $0,160$ & 0,0171 & 0,0163 & 0,95 & $2\times10^{-20}$ & $2\times10^{-22}$ \\
+\bottomrule
+\end{tabular}
+\caption{Erros-padrão usuais (mínimos quadrados) e robustos à heterocedasticidade. Razão = EP robusto / EP usual.}
+\end{table}
+
+Os erros-padrão robustos vão de 10\% menores (APS) a 12\% maiores (\% rural) que os usuais. Todos os coeficientes continuam significativos a 5\%. O mais afetado é o da alfabetização, cujo p-valor passa de 0,012 para 0,019. \textbf{A heterocedasticidade existe, mas não muda as conclusões do modelo.} Os erros-padrão robustos corrigem os testes, mas o ajuste continua dando o mesmo peso a municípios cujo Y é pouco preciso; mínimos quadrados ponderados pelo número de nascidos seriam o próximo passo.
 
 %=====================================================================
 \section{Análise de influência}\label{sec:influencia}
@@ -690,39 +707,7 @@ COVRATIO & mudança na precisão das estimativas & $|1 - \text{COVRATIO}| > 3p/(
 \end{tabularx}
 \end{table}
 
-\textbf{Nenhum município sozinho muda o modelo.} A maior distância de Cook é 0,027, muito abaixo de 0,918, e o maior |DFBETAS| é 0,39. Os 290 municípios com $|t_i| > 1,96$ são 5,7\% do total, perto dos 5\% esperados por acaso. Os 381 pontos de alavanca são municípios com combinações extremas de x (muito densos, muito ricos ou com APS muito baixa); estar longe da média de x não é problema quando o município segue a tendência. Tirar os 5 municípios de maior distância de Cook muda cada coeficiente em no máximo 0,31 erro-padrão. Faxinal do Soturno, que decidia o coeficiente de médicos, deixou de importar quando médicos saiu.
-
-%=====================================================================
-\section{Robustez: as conclusões mudam se fizermos diferente?}\label{sec:robustez}
-%=====================================================================
-
-\begin{table}[H]\centering\small
-\begin{tabular}{lcccccc}
-\toprule
-Termo & Final (MQO) & p MQO & p HC3 & WLS & Todos (5.569) & Com região \\
-\midrule
-APS & $-0,0236$ & $3\times10^{-9}$ & $5\times10^{-11}$ & $-0,0139$ & $-0,0212$ & $-0,0207$ \\
-log(renda) & $-8,265$ & $<10^{-16}$ & $<10^{-16}$ & $-7,237$ & $-7,962$ & $-7,705$ \\
-Alfabetização & $-0,041$ & 0,012 & 0,019 & $-0,081$ & $-0,060$ & $-0,079$ \\
-\% rural & $-0,0349$ & $10^{-17}$ & $2\times10^{-14}$ & $-0,0175$ & $-0,0367$ & $-0,0382$ \\
-log(pop) & $0,399$ & $3\times10^{-7}$ & $7\times10^{-8}$ & $0,643$ & $0,521$ & $0,152$ \\
-log(dens) c & $-1,573$ & $<10^{-16}$ & $<10^{-16}$ & $-1,719$ & $-1,585$ & $-1,023$ \\
-log(dens) c$^2$ & $0,160$ & $2\times10^{-20}$ & $2\times10^{-22}$ & $0,168$ & $0,157$ & $0,087$ \\
-\midrule
-$R^2$ & 0,477 & & & 0,741* & 0,436 & 0,515 \\
-\bottomrule
-\end{tabular}
-\caption{Coeficientes do modelo final em cinco versões. HC3: erros-padrão robustos à heterocedasticidade (mesmos coeficientes do MQO). WLS: mínimos quadrados ponderados pelo número de nascidos. *O $R^2$ ponderado não é comparável com os demais.}
-\end{table}
-
-\begin{itemize}
-  \item \textbf{Nenhum sinal muda} em nenhuma versão.
-  \item \textbf{HC3} calcula erros-padrão que não supõem variância constante. Todos os coeficientes continuam significativos a 5\%; a alfabetização passa de p = 0,012 para 0,019.
-  \item \textbf{WLS} dá mais peso aos municípios com mais nascimentos, cujo Y é mais preciso, o que corrige a heterocedasticidade. Os coeficientes são parecidos; a alfabetização fica mais forte e o \% rural, mais fraco.
-  \item \textbf{Todos os municípios:} os coeficientes são parecidos, e o $R^2$ é menor por causa do ruído dos municípios muito pequenos. O corte de 30 nascidos não fabricou os resultados.
-  \item \textbf{Com região:} o $R^2$ sobe para 0,515. O Norte tem 2,2 pontos a mais que o Centro-Oeste (referência); o Sudeste, 2,9 a menos; o Nordeste, 2,0 a menos; o Sul, 1,3 a menos. Os coeficientes da densidade e da população diminuem, porque parte do que eles captavam era diferença regional; renda, APS, \% rural e alfabetização praticamente não mudam. Variáveis categóricas estão fora do escopo desta etapa, por isso a região fica como verificação e próximo passo.
-  \item \textbf{Com médicos} (não mostrado na tabela; está no notebook): os outros coeficientes ficam praticamente iguais.
-\end{itemize}
+\textbf{Nenhum município sozinho muda o modelo.} A maior distância de Cook é 0,027, muito abaixo de 0,918, e o maior |DFBETAS| é 0,39. Os 290 municípios com $|t_i| > 1,96$ são 5,7\% do total, perto dos 5\% esperados por acaso. Os 381 pontos de alavanca são municípios com combinações extremas de x (muito densos, muito ricos ou com APS muito baixa); estar longe da média de x não é problema quando o município segue a tendência. Faxinal do Soturno, que decidia o coeficiente de médicos, deixou de importar quando médicos saiu.
 
 %=====================================================================
 \section{Previsão}
@@ -749,20 +734,21 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 %=====================================================================
 
 \begin{enumerate}
-  \item \textbf{O que está associado à proporção de mães adolescentes.} Renda e densidade dominam: são as de maior coeficiente padronizado e as que mais derrubam o $R^2$ quando saem. Municípios mais ricos e mais urbanos têm proporções menores. Mantidas essas constantes, mais cobertura da APS, mais alfabetização e mais população rural acompanham proporções um pouco menores, e uma população maior (com a mesma densidade), uma proporção um pouco maior.
+  \item \textbf{O que está associado à proporção de mães adolescentes.} Renda e densidade dominam: são as de maior coeficiente padronizado ($-0,55$ e $-0,38$). Municípios mais ricos e mais urbanos têm proporções menores. Mantidas essas constantes, mais cobertura da APS, mais alfabetização e mais população rural acompanham proporções um pouco menores, e uma população maior (com a mesma densidade), uma proporção um pouco maior.
   \item \textbf{Reta ou curva.} Sozinhas, todas as variáveis têm termo quadrático significativo, porque com n = 5.103 qualquer curvatura é detectada. No modelo múltiplo, só a curvatura da renda e a da densidade continuaram relevantes. Na renda, a parábola criaria uma subida artificial depois de R\$ 2.500, por isso usamos log(renda); na densidade, ficou o termo quadrático centralizado.
   \item \textbf{Seleção.} No modelo linear, os métodos escolheram as 7 variáveis (o BIC, 6). Depois de ajustar a forma das variáveis, médicos saiu: p = 0,091, excluída pelo BIC e dependente de um único município.
   \item \textbf{Multicolinearidade.} Todos os VIFs ficaram abaixo de 5.
-  \item \textbf{Suposições.} Linearidade razoável; normalidade com desvio leve; variância não constante e dependência espacial moderadas; nenhum município influente. As verificações de robustez mantêm os sinais e as conclusões principais.
+  \item \textbf{Suposições.} Linearidade razoável; normalidade com desvio leve; variância não constante e dependência espacial moderadas; nenhum município influente. Com erros-padrão robustos à heterocedasticidade, todos os coeficientes continuam significativos a 5\%.
 \end{enumerate}
 
 \textbf{Limitações.}
 \begin{itemize}
   \item \textbf{Estudo ecológico e observacional:} as associações valem para municípios, não para cada adolescente (inferir do município para a pessoa seria a ``falácia ecológica''), e não provam causa.
+  \item \textbf{Heterocedasticidade:} os erros-padrão robustos corrigem os testes, mas o ajuste continua dando o mesmo peso a municípios cujo Y é pouco preciso. Mínimos quadrados ponderados pelo número de nascidos são o próximo passo.
   \item \textbf{Dependência espacial:} municípios vizinhos se parecem, e os erros-padrão podem estar subestimados. O modelo com região é o próximo passo natural.
   \item \textbf{Y conta só nascidos vivos}, e não todas as gestações (abortos e perdas ficam de fora).
   \item \textbf{A APS é de um único mês} (janeiro de 2022).
-  \item O corte de 30 nascidos e o limite de 0,01 no ganho de $R^2$ são escolhas do grupo, documentadas e testadas.
+  \item O corte de 30 nascidos e o limite de 0,01 no ganho de $R^2$ são escolhas do grupo, documentadas e justificadas nas seções correspondentes.
 \end{itemize}
 
 \newpage
@@ -774,7 +760,7 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 
 \textbf{Por que vocês mudaram o tema?} Porque a cobertura vacinal não era explicada pelas variáveis disponíveis, nem com regressão múltipla ($R^2$ de no máximo 0,16 com dummies de UF), e a própria resposta tinha problemas (34\% dos municípios acima de 100\%). Com os microdados do SINASC que já tínhamos, a proporção de mães adolescentes foi a resposta mais bem explicada pelas mesmas variáveis.
 
-\textbf{Por que só municípios com 30 ou mais nascidos? Isso não enviesa?} Com poucos nascimentos, Y é dominado pelo acaso: com 10 nascidos, cada bebê vale 10 pontos. O corte é pelo número de nascimentos, não pelo valor de Y, então não escolhe municípios com Y alto ou baixo. Os 466 municípios retirados têm só 0,39\% dos nascimentos, e o modelo com todos os municípios dá coeficientes parecidos.
+\textbf{Por que só municípios com 30 ou mais nascidos? Isso não enviesa?} Com poucos nascimentos, Y é dominado pelo acaso: com 10 nascidos, cada bebê vale 10 pontos. O corte é pelo número de nascimentos, não pelo valor de Y, então não escolhe municípios com Y alto ou baixo. Os 466 municípios retirados têm só 0,39\% dos nascimentos.
 
 \textbf{Por que o pré-natal não entrou?} Porque é medido nas mesmas mães que Y. Mães adolescentes fazem menos consultas, então mais mães adolescentes \emph{produz} menos pré-natal adequado. A associação seria em parte automática, e não uma característica do município explicando Y.
 
@@ -786,7 +772,7 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 
 \textbf{Como se interpreta o coeficiente de $x^2$?} O sinal dá a forma (positivo: U; negativo: $\cap$). O efeito de x passa a depender de onde se está: a inclinação é $b_1 + 2b_2x$. O vértice, $-b_1/(2b_2)$, é onde a inclinação vale zero. Na densidade, $b_2 = 0,16 > 0$ quer dizer que o efeito negativo da densidade enfraquece à medida que ela aumenta.
 
-\textbf{No item 2 todos os $x^2$ deram significativos. Por que só a densidade ficou com termo quadrático?} Porque, com n = 5.103, qualquer curvatura mínima tem p-valor pequeno. Exigimos que a curvatura (1) continuasse no modelo múltiplo, (2) aparecesse nos resíduos parciais e (3) aumentasse o $R^2$ em pelo menos 0,01. Só renda e densidade passaram. A alfabetização tinha a maior curvatura sozinha (0,060), mas no modelo múltiplo ela cai para 0,003: era emprestada da renda.
+\textbf{No item 2 todos os $x^2$ deram significativos. Por que só a densidade ficou com termo quadrático?} Porque, com n = 5.103, qualquer curvatura mínima tem p-valor pequeno. Exigimos que a curvatura (1) continuasse significativa no modelo múltiplo (teste F parcial) e (2) aumentasse o $R^2$ em pelo menos 0,01. Só renda e densidade passaram. A alfabetização tinha a maior curvatura sozinha (0,060), mas no modelo múltiplo ela cai para 0,003: era emprestada da renda.
 
 \textbf{Por que log na renda e não renda$^2$?} A parábola tem vértice em R\$ 2.500 e depois é obrigada a subir, o que diria que os municípios mais ricos voltam a ter mais mães adolescentes. Só 62 municípios estão nessa faixa, e a subida é um efeito da forma, não dos dados. O log continua descendo cada vez mais devagar, ajusta um pouco melhor e usa um parâmetro a menos (menor AIC e BIC). Usamos o $x^2$ como diagnóstico da curvatura e o log como a melhor forma de representá-la.
 
@@ -816,7 +802,7 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 
 \textbf{A APS quase não se correlaciona com Y. Por que é significativa no modelo?} A APS é maior nos municípios pequenos e pobres, que têm mais mães adolescentes, e isso esconde a associação. Mantidas renda, densidade etc. constantes, mais APS acompanha menos gravidez na adolescência: +10 pontos de cobertura, $-0,24$ ponto em Y.
 
-\textbf{Qual é a variável mais importante?} A renda e a densidade, por três medidas: coeficiente padronizado ($-0,55$ e $-0,38$), queda do $R^2$ quando saem (0,077 e 0,103) e estatística t. Não se pode comparar os coeficientes brutos, porque as variáveis têm unidades diferentes.
+\textbf{Qual é a variável mais importante?} A renda e a densidade, pelo coeficiente padronizado ($-0,55$ e $-0,38$, contra no máximo 0,11 em módulo nas demais) e pela estatística t ($-27,4$ e $-29,9$). Não se pode comparar os coeficientes brutos, porque as variáveis têm unidades diferentes.
 
 \textbf{O que é o intercepto de 75?} É o Y previsto com todas as variáveis iguais a zero, inclusive renda de R\$ 1 e alfabetização de 0\%. Está muito fora dos dados e não tem interpretação prática; só posiciona o modelo.
 
@@ -828,17 +814,17 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 
 \textbf{Os resíduos não são normais. O modelo é inválido?} Não. O desvio é leve (assimetria 0,2; curtose 3,8). Com n = 5.103, os testes rejeitam até desvios mínimos, e o teorema central do limite garante que os testes e intervalos dos coeficientes continuam válidos. O mais afetado é o intervalo de predição de um município.
 
-\textbf{Há heterocedasticidade. O que isso afeta e o que vocês fizeram?} Não enviesa os coeficientes, mas deixa os erros-padrão imprecisos. A causa é conhecida: Y é uma proporção, e a variância de uma proporção é $p(1-p)/n$, maior quando há poucos nascimentos. Refizemos os testes com erros-padrão robustos (HC3) e ajustamos mínimos quadrados ponderados pelo número de nascidos; as conclusões se mantêm.
+\textbf{Há heterocedasticidade. O que isso afeta e o que vocês fizeram?} Não enviesa os coeficientes, mas deixa os erros-padrão imprecisos. A causa é conhecida: Y é uma proporção, e a variância de uma proporção é $p(1-p)/n$, maior quando há poucos nascimentos. Refizemos os testes com erros-padrão robustos (HC3): eles mudam no máximo 12\% e todos os coeficientes continuam significativos a 5\%. Mínimos quadrados ponderados pelo número de nascidos seriam a correção completa e ficam como próximo passo.
 
-\textbf{O Durbin--Watson rejeitou a independência. Isso faz sentido num corte transversal?} O teste foi feito para séries temporais, mas aqui a ordem é a do código IBGE, que agrupa municípios do mesmo estado. A rejeição indica que municípios próximos têm resíduos parecidos: o modelo subestima o Norte (+2,5) e superestima o Sudeste ($-1,1$). Com região no modelo, os coeficientes principais se mantêm.
+\textbf{O que são erros-padrão robustos (HC3)?} São erros-padrão calculados sem supor variância constante: usam o resíduo de cada município para estimar a variância dele. Os coeficientes são os mesmos do modelo; só mudam os erros-padrão, os testes t e os p-valores.
 
-\textbf{Por que não transformaram Y, como o Box--Cox sugeria?} O $\hat\lambda = 0,61$ apontava para algo perto de $\sqrt{Y}$. Isso faria perder a interpretação em pontos percentuais, e a heterocedasticidade vem do número de nascidos, não da escala de Y. Preferimos manter Y e verificar a robustez.
+\textbf{O Durbin--Watson rejeitou a independência. Isso faz sentido num corte transversal?} O teste foi feito para séries temporais, mas aqui a ordem é a do código IBGE, que agrupa municípios do mesmo estado. A rejeição indica que municípios próximos têm resíduos parecidos: o modelo subestima o Norte (+2,5) e superestima o Sudeste ($-1,1$). Na prática, os erros-padrão podem estar um pouco subestimados; incluir a região no modelo é o próximo passo.
+
+\textbf{Por que não transformaram Y, como o Box--Cox sugeria?} O $\hat\lambda = 0,61$ apontava para algo perto de $\sqrt{Y}$. Isso faria perder a interpretação em pontos percentuais, e a heterocedasticidade vem do número de nascidos, não da escala de Y. Preferimos manter Y e usar erros-padrão robustos.
 
 \textbf{Há pontos influentes?} Não no modelo final: a maior distância de Cook é 0,027 (limite 0,918) e nenhum |DFBETAS| passa de 1. No modelo com médicos, Faxinal do Soturno tinha DFBETAS de 1,16 no coeficiente de médicos, uma das razões para retirar a variável.
 
 \textbf{Qual a diferença entre o intervalo de confiança e o de predição?} O de confiança é para a média dos municípios com um perfil (estreito: 13,5\% a 13,8\% na mediana). O de predição é para um município específico (largo: 5,1\% a 22,3\%), porque soma a incerteza da média com a variação própria de cada município.
-
-\textbf{Por que o $R^2$ do WLS é 0,74? Por que não usaram ele como modelo principal?} O $R^2$ ponderado mede outra coisa (a variação ponderada pelo número de nascidos) e não é comparável com o de mínimos quadrados comuns. O WLS não fazia parte do roteiro, por isso entrou como verificação: os coeficientes são parecidos e os sinais, iguais.
 
 \subsection*{Glossário rápido das medidas de influência}
 
