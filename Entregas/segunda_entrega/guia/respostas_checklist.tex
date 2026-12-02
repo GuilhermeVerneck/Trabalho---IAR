@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.2}
+
+\newtcolorbox{pergunta}[1]{colback=orange!6, colframe=orange!70!black, fonttitle=\bfseries, title={#1}, breakable, left=6pt, right=6pt}
+\newcommand{\onde}[1]{\par\smallskip{\small\color{blue!50!black}\textbf{Onde está:} #1}}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+\title{\textbf{Respostas ao checklist da professora}\\[0.3em]\large Trabalho final de regressão linear múltipla}
+\author{Clara Yumi \and Guilherme Verneck \and Luís Alves \and Marcos Crisp}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=red!4, colframe=red!60!black, title=\textbf{Material de estudo: não usar durante a apresentação}]
+O checklist permite consultar \textbf{gráficos, tabelas e resultados} do relatório, mas \textbf{não a leitura de respostas previamente elaboradas}, e pede respostas com as próprias palavras. Este documento é para estudar antes. Na apresentação, use só o relatório em PDF, sabendo onde está cada coisa (mapa abaixo). Não é preciso decorar números; é preciso saber interpretá-los.
+\end{tcolorbox}
+
+\section*{Mapa do relatório}
+
+As seções do relatório têm o mesmo número dos itens do checklist.
+
+\begin{table}[h]\centering\small
+\begin{tabularx}{\textwidth}{c l c L}
+\toprule
+Item & Seção do relatório & Página & O que mostrar \\
+\midrule
+1 & Problema investigado & 3--4 & Tabela 1 (variáveis); Figura 1 (por que 30 nascidos) \\
+2 & Análise exploratória & 4 & Figura 2 (dispersão); Tabela 2 (correlações) \\
+3 & Transformações em x & 5--7 & Tabela 3 (Box--Tidwell); Tabela 4 (grade); caixa ``Duas escolhas fora da regra''; Tabela 5 (melhorou?); Figura 3 (antes/depois) \\
+4 & Modelos individuais & 8 & Tabela 6 (linear × quadrático); Figura 4 \\
+5 & Modelo inicial & 9 & Tabela 7 (modelo inicial); Tabela 8 (simples × múltipla) \\
+6 & Seleção de variáveis & 10 & Tabela 9 (termos mantidos) \\
+7 & Multicolinearidade e escolha & 10--11 & Tabela 10 (VIF); caixa ``Escolha'' \\
+8 & Suposições & 11--13 & Figura 5 (resíduos); Tabela 11 (testes, $H_0$ e $H_a$); Tabela 12 (resumo); Figura 6 (regiões) \\
+9 & Transformação em Y & 14--15 & Figura 7 (Box--Cox); Tabela 13 (Y × $\sqrt{Y}$); Figura 8 \\
+10 & Influência & 15--16 & Figura 9 (Cook); Tabela 14 (outliers) \\
+11 & Modelo final & 16--18 & Tabela 15 (coeficientes); Tabela 16 (formas); Tabela 17 (efeitos); Figura 10 \\
+12 & Conclusões & 19 & Conclusões e limitações \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No notebook, cada parte também tem o título do item correspondente (``Item 1'', ``Item 2'', ...).
+
+\textbf{Os três números que ajudam a contar a história:} o modelo explica cerca de \textbf{metade} da variação ($R^2 \approx 0,49$); são \textbf{5.103 municípios}; e \textbf{+10\% na renda} acompanham cerca de \textbf{$-0,6$ ponto} na proporção de mães adolescentes.
+
+\newpage
+
+%=====================================================================
+\section{Problema investigado}
+%=====================================================================
+
+\begin{pergunta}{Qual é o problema investigado?}
+Queremos saber quais características dos municípios acompanham uma proporção maior ou menor de bebês nascidos de mães adolescentes (10 a 19 anos), comparando municípios parecidos nas outras características. É um tema de saúde pública: em 2022, 12,3\% dos nascidos vivos no Brasil foram de mães adolescentes, e a gravidez na adolescência está ligada a complicações na gestação, abandono escolar e pobreza.
+
+Os dados são de 2022: os nascimentos vêm do SINASC (um registro por bebê, agrupado pelo município da mãe), e as características municipais, do Censo, do CNES e do e-Gestor APS. A amostra tem 5.103 municípios.
+\onde{seção 1, Tabela 1.}
+\end{pergunta}
+
+\begin{pergunta}{Por que escolheram essas variáveis?}
+Elas cobrem três eixos que podem estar ligados à gravidez na adolescência: \textbf{acesso à saúde} (cobertura da atenção primária e médicos por habitante, que envolvem planejamento reprodutivo), \textbf{condição socioeconômica} (renda e alfabetização) e \textbf{território} (\% rural, população e densidade, que indicam o grau de urbanização). São as mesmas variáveis da primeira entrega.
+
+O pré-natal ficou de fora de propósito: ele é medido nas mesmas mães, e mães adolescentes fazem menos consultas. A relação seria quase automática, com Y explicando x.
+\onde{seção 1, Tabela 1 e caixa ``Duas decisões''.}
+\end{pergunta}
+
+\begin{pergunta}{Por que trocaram o tema da primeira entrega?}
+A cobertura vacinal tinha um problema de medida: um terço dos municípios aparecia com mais de 100\% de cobertura. Testamos a regressão múltipla com ela e continuou mal explicada. Com os mesmos dados do SINASC que já tínhamos, a proporção de mães adolescentes é bem medida e bem explicada pelas mesmas variáveis.
+\onde{seção 1, parágrafo ``Motivação''.}
+\end{pergunta}
+
+\begin{pergunta}{Por que só municípios com pelo menos 30 nascidos? Isso não enviesa?}
+Num município com 10 nascimentos, cada bebê muda o percentual em 10 pontos; ali, Y mede mais o acaso do que o município. Com 30 nascimentos, cada bebê vale cerca de 3 pontos. O corte é pelo número de nascimentos, e não pelo valor de Y, então não escolhe municípios com proporção alta ou baixa. Os municípios retirados têm menos de 0,4\% dos nascimentos.
+\onde{seção 1, Figura 1 (o ``funil'').}
+\end{pergunta}
+
+%=====================================================================
+\section{Análise exploratória}
+%=====================================================================
+
+\begin{pergunta}{Quais relações foram identificadas?}
+Renda e alfabetização são as mais ligadas a Y, as duas de forma negativa: municípios mais ricos e mais escolarizados têm menos mães adolescentes. Médicos também têm relação negativa, e o \% rural, positiva. A cobertura da atenção primária quase não se relaciona com Y quando olhada sozinha.
+
+Entre as explicativas, renda e alfabetização andam muito juntas, o que foi checado depois com o VIF.
+\onde{seção 2, Figura 2 e Tabela 2.}
+\end{pergunta}
+
+\begin{pergunta}{Há indícios de relações não lineares?}
+Sim. Na Figura 2, a curva suave (vermelha) se afasta da reta: na renda, ela desce e depois achata; na alfabetização, sobe e desce. Na densidade e na população, poucos municípios enormes espremem os outros contra o eixo. Um sinal disso é a densidade: o Pearson é fraco, mas o Spearman é quase três vezes maior. O Spearman só olha a ordem dos valores, então a relação existe, mas não é uma reta.
+\onde{seção 2, Figura 2 e Tabela 2.}
+\end{pergunta}
+
+%=====================================================================
+\section{Transformações em x}
+%=====================================================================
+
+\begin{pergunta}{O que motivou a transformação?}
+As curvas e as caudas longas vistas na exploração. Transformar x (por exemplo, trocar x por log x) pode deixar a relação com Y mais próxima de uma reta. Para decidir, usamos o Box--Tidwell, como pede o checklist, com a mesma regra de decisão da primeira entrega.
+\onde{seção 3, primeiros parágrafos.}
+\end{pergunta}
+
+\begin{pergunta}{O Box--Tidwell sugeriu alguma potência?}
+O método estima a potência $\lambda$ que deixa a relação mais reta e testa se a relação já é linear ($H_0$: $\lambda = 1$). Com mais de 5 mil municípios, o teste rejeitou a linearidade em todas as variáveis. Aplicando a regra (convergiu, potência plausível, potência mais próxima diferente de 1):
+\begin{itemize}
+  \item \textbf{Médicos:} potência perto de 0,5, então usamos a raiz.
+  \item \textbf{\% rural e densidade:} potência perto de 0, que corresponde ao log.
+  \item \textbf{APS e alfabetização:} o método convergiu, mas para potências absurdas (36 e 16), sem interpretação. Pela regra, ficaram como estão.
+  \item \textbf{Renda:} potência $-0,37$. Pela regra seria $-0,5$, mas usamos log (ver abaixo).
+  \item \textbf{População:} o método falhou numericamente; usamos log (ver abaixo).
+\end{itemize}
+Todas as que rodaram convergiram (o checklist pede essa verificação).
+\onde{seção 3, Tabela 3.}
+\end{pergunta}
+
+\begin{pergunta}{Por que log na renda, se a regra indicava a potência $-0,5$?}
+O valor estimado ($-0,37$) fica entre $-0,5$ e 0, e escolhemos o vizinho 0, que é o log, por três motivos:
+\begin{enumerate}
+  \item \textbf{As duas explicam praticamente o mesmo.} A correlação com Y é 0,604 com a potência $-0,5$ e 0,603 com o log; o $R^2$ ajustado é 0,365 contra 0,363. A diferença é desprezível.
+  \item \textbf{Uma potência negativa inverte a variável.} $1/\sqrt{\text{renda}}$ diminui quando a renda aumenta, então o sinal do coeficiente fica invertido e a leitura fica confusa (um coeficiente positivo significaria que mais renda leva a menos Y).
+  \item \textbf{O log tem leitura natural.} Com log, o efeito é lido em aumentos percentuais: ``10\% a mais de renda''. É a forma natural de comparar renda entre municípios pobres e ricos.
+\end{enumerate}
+O checklist pede para verificar a adequação da transformação, e foi o que fizemos: comparamos as duas e ficamos com a que explica o mesmo e é interpretável.
+\onde{seção 3, caixa ``Duas escolhas fora da regra'' e Tabela 4 (grade, linha da renda).}
+\end{pergunta}
+
+\begin{pergunta}{E a população, se o Box--Tidwell falhou?}
+O método falhou por um problema numérico, como na primeira entrega: a população vai de 2 mil a 11,5 milhões, e as potências que ele testa geram números grandes demais. Decidimos pelo gráfico e por uma verificação complementar, uma grade de potências. Na escala original, poucos municípios enormes comprimem todos os outros; potências entre 0 e 0,5 melhoram a relação. Escolhemos o log porque espalha bem os municípios, já tinha sido indicado na primeira entrega e permite dizer ``dobrar a população''. A grade mostra uma correlação um pouco maior com a raiz, mas todas são fracas (abaixo de 0,15), e a curvatura que sobra é tratada com o termo quadrático no item 4.
+\onde{seção 3, caixa ``Duas escolhas fora da regra'' e Tabela 4.}
+\end{pergunta}
+
+\begin{pergunta}{A relação linear melhorou?}
+Sim, em todas as variáveis transformadas. O maior ganho foi na densidade: a correlação com Y quase triplicou. Nos gráficos ``depois'', os municípios ficam espalhados e a curva suave fica mais perto da reta. Na renda e na densidade ainda resta alguma curvatura, que vai para o item 4.
+\onde{seção 3, Tabela 5 e Figura 3.}
+\end{pergunta}
+
+%=====================================================================
+\section{Modelos individuais}
+%=====================================================================
+
+\begin{pergunta}{O termo quadrático foi significativo?}
+Em seis das sete variáveis, sim (conclusão (a) na tabela). A exceção é o \% rural (em log): o termo quadrático não é significativo e o $R^2$ ajustado não melhora, então a conclusão é (b), associação linear.
+
+Com tantos municípios, curvaturas pequenas já ficam significativas. Pelo $R^2$ ajustado, a curvatura que mais importa sozinha é a da alfabetização (forma de $\cap$).
+
+Para ler a parábola: o sinal do coeficiente de $x^2$ dá a forma. Positivo é U (a queda vai perdendo força); negativo é $\cap$. O vértice é o ponto onde a curva muda de direção.
+\onde{seção 4, Tabela 6 (a tabela do checklist) e Figura 4.}
+\end{pergunta}
+
+\begin{pergunta}{Por que manter o termo linear quando o quadrático é significativo?}
+É a regra da hierarquia. Um modelo só com $x^2$, sem $x$, obriga o vértice da parábola a ficar em $x = 0$. Isso é uma restrição arbitrária: o zero da escala depende de como a variável foi medida (somar 1 ou tirar o log muda onde ele fica). Com o termo linear, são os dados que escolhem onde fica o vértice. Por isso, se $x^2$ fica, $x$ fica junto, mesmo que $x$ sozinho não seja significativo.
+\onde{seção 4, último parágrafo.}
+\end{pergunta}
+
+%=====================================================================
+\section{Regressão linear múltipla}
+%=====================================================================
+
+\begin{pergunta}{Como montaram o modelo inicial?}
+Como manda o checklist: entraram todas as variáveis; para as seis com termo quadrático significativo no item 4, entraram $x$ e $x^2$; para o \% rural, só $x$. Isso deu 13 termos, e o modelo já explica cerca de metade da variação.
+\onde{seção 5, Tabela 7.}
+\end{pergunta}
+
+\begin{pergunta}{Qual é a diferença entre regressão linear simples e múltipla?}
+Na simples, há uma só explicativa, e o coeficiente mede quanto Y muda quando x aumenta, sem levar mais nada em conta. Na múltipla, há várias, e cada coeficiente mede quanto Y muda quando aquela variável aumenta, \textbf{comparando municípios iguais nas outras variáveis do modelo}. É o ``mantidas as demais constantes''.
+\onde{seção 5, parágrafo ``Regressão simples × múltipla''.}
+\end{pergunta}
+
+\begin{pergunta}{Por que as estimativas e a significância podem mudar?}
+Porque as explicativas andam juntas. Na simples, o coeficiente de uma variável carrega também o efeito das variáveis correlacionadas com ela. Na múltipla, essas outras ficam fixas, e sobra só a parte própria da variável. A significância muda porque o erro-padrão depende de quanto sobra de erro no modelo (menos, na múltipla) e de quanto a variável se confunde com as outras.
+
+\textbf{O melhor exemplo é o \% rural, que troca de sinal.} Sozinho, mais rural acompanha mais mães adolescentes, porque municípios rurais costumam ser mais pobres e menos densos. Com renda e densidade no modelo, comparando municípios igualmente ricos e densos, ser mais rural acompanha um pouco menos. A conta do material da professora mostra isso: o coeficiente simples é o múltiplo somado às ``contribuições'' das outras variáveis, principalmente renda e densidade.
+
+Outros exemplos: a população também troca de sinal (com a densidade fixa, mais população quer dizer mais área); médicos e alfabetização encolhem muito, porque boa parte do efeito deles era, na verdade, renda e urbanização.
+\onde{seção 5, Tabela 8 e lista logo abaixo.}
+\end{pergunta}
+
+%=====================================================================
+\section{Métodos de seleção de variáveis}
+%=====================================================================
+
+\begin{pergunta}{Quais termos foram mantidos em cada procedimento?}
+\begin{itemize}
+  \item \textbf{Stepwise pelo p-valor:} a cada passo entra o termo mais significativo e sai o que deixou de ser. Ficaram 12 dos 13 termos; só o quadrado de médicos ficou de fora.
+  \item \textbf{Critério do $R^2$ ajustado:} testamos todas as combinações possíveis de termos e escolhemos a de maior $R^2$ ajustado. Foi o modelo com os 13 termos.
+\end{itemize}
+Nos dois, a hierarquia foi conferida: todo $x^2$ que ficou tem o seu $x$ junto, e nada precisou ser reinserido.
+\onde{seção 6, Tabela 9.}
+\end{pergunta}
+
+\begin{pergunta}{Os modelos diferem?}
+Só por um termo, o quadrado de médicos. O $R^2$ ajustado sobe sempre que entra um termo com $|t|$ maior que 1, mesmo que ele não seja significativo; o quadrado de médicos tem $t$ pouco acima de 1, então melhora o $R^2$ ajustado de forma mínima, mas não passa no critério do p-valor.
+\onde{seção 6, parágrafo final.}
+\end{pergunta}
+
+\begin{pergunta}{Que limite de p-valor usaram no stepwise?}
+O padrão da função \cod{ols\_step\_both\_p}, o mesmo do notebook da professora: entra se p < 0,1 e sai se p > 0,3.
+\onde{seção 6, primeiro item.}
+\end{pergunta}
+
+%=====================================================================
+\section{Multicolinearidade e escolha do modelo}
+%=====================================================================
+
+\begin{pergunta}{Há multicolinearidade?}
+Entre variáveis diferentes, não. O VIF mede quanto uma explicativa é ``explicada'' pelas outras; acima de 10 é preocupante. Os VIFs altos do modelo aparecem só entre $x$ e $x^2$ da mesma variável, o que é esperado: quando x cresce, $x^2$ também cresce. O checklist diz que isso não justifica tirar esses termos. Para ver as variáveis entre si, calculamos o VIF só com os termos lineares, e todos ficaram abaixo de 5. Os maiores são os de renda e alfabetização, que andam juntas.
+\onde{seção 7, Tabela 10 (a última coluna é a das variáveis entre si).}
+\end{pergunta}
+
+\begin{pergunta}{Quais as consequências da multicolinearidade?}
+Quando existe, os erros-padrão dos coeficientes ficam inflados, as estimativas ficam instáveis (mudam muito com pequenas mudanças nos dados), os testes perdem força e os sinais podem até se inverter. Ela não deixa os coeficientes viesados nem piora o ajuste do modelo como um todo.
+\onde{seção 7, parágrafo ``Consequências''.}
+\end{pergunta}
+
+\begin{pergunta}{Por que escolheram esse modelo?}
+Escolhemos o do stepwise (12 termos), comparando os quatro pontos que o checklist pede:
+\begin{itemize}
+  \item \textbf{$R^2$ ajustado:} praticamente igual nos dois.
+  \item \textbf{Significância:} o termo a mais do outro modelo não é significativo.
+  \item \textbf{VIF:} iguais, fora o par de médicos.
+  \item \textbf{Relevância:} as sete variáveis estão nos dois.
+\end{itemize}
+Como explicam o mesmo, ficamos com o mais simples (parcimônia). O único termo não significativo dele é o termo linear da APS, que fica pela hierarquia porque o quadrado da APS é significativo.
+\onde{seção 7, caixa ``Escolha''.}
+\end{pergunta}
+
+%=====================================================================
+\section{Suposições do modelo}
+%=====================================================================
+
+\begin{pergunta}{Quais suposições foram satisfeitas ou violadas?}
+Verificamos nos resíduos (a diferença entre o observado e o previsto). Para cada teste, $H_0$ diz que a suposição vale e $H_a$, que não vale; rejeitamos $H_0$ quando o p-valor fica abaixo de 5\%.
+\begin{itemize}
+  \item \textbf{Linearidade: satisfeita.} No gráfico de resíduos contra valores ajustados, não há curva sistemática: a linha suave fica perto de zero.
+  \item \textbf{Variância constante: violada.} Breusch--Pagan e NCV rejeitam $H_0$. No gráfico por tamanho do município, os resíduos são bem mais espalhados nos municípios pequenos. A causa é conhecida: um percentual calculado sobre poucos nascimentos oscila mais.
+  \item \textbf{Normalidade: violada, mas de forma leve.} Os cinco testes rejeitam $H_0$. Mas, com mais de 5 mil municípios, os testes pegam até desvios pequenos; por isso, como pede o checklist, olhamos o gráfico. No QQ-Plot, o centro segue a reta e só as pontas saem do envelope: as caudas são um pouco mais pesadas que as da normal.
+  \item \textbf{Independência: questionável.} Os dados não são uma série no tempo, então o Durbin--Watson não é exigido. Pensamos na forma como os dados foram obtidos: municípios vizinhos e do mesmo estado têm gestão, cultura e economia parecidas, e podem ter erros parecidos. Os resíduos por região confirmam: o modelo erra para cima no Norte e para baixo no Sudeste.
+\end{itemize}
+\onde{seção 8, Figura 5, Tabela 11 (testes com $H_0$ e $H_a$), Tabela 12 (resumo) e Figura 6.}
+\end{pergunta}
+
+\begin{pergunta}{Quais as consequências das violações?}
+\begin{itemize}
+  \item \textbf{Os coeficientes continuam valendo:} como a forma do modelo está certa, as estimativas não são viesadas.
+  \item \textbf{Variância não constante e dependência} deixam os erros-padrão, e com eles os p-valores e os intervalos de confiança, imprecisos. Para a primeira, recalculamos os erros-padrão de forma robusta (HC3), sem supor variância constante: mudaram pouco e nenhuma conclusão mudou. A dependência espacial pode deixar os erros-padrão um pouco pequenos demais, então p-valores perto de 5\% pedem cautela.
+  \item \textbf{A falta de normalidade,} com amostra grande, quase não afeta os testes e intervalos dos coeficientes.
+  \item \textbf{O mais afetado é o intervalo de predição} para um município específico, que depende de normalidade e de variância constante: ficaria largo demais para os municípios grandes e estreito demais para os pequenos.
+\end{itemize}
+\onde{seção 8, parágrafos ``Erros-padrão robustos'' e ``Consequências das violações''.}
+\end{pergunta}
+
+%=====================================================================
+\section{Transformação em Y}
+%=====================================================================
+
+\begin{pergunta}{Por que transformar a resposta?}
+Transformar Y (por exemplo, usar $\sqrt{Y}$ ou $\log Y$) pode estabilizar a variância, aproximar os erros da normalidade ou deixar a relação mais linear. O gráfico de Box--Cox indica qual potência de Y seria melhor; se o intervalo de confiança dessa potência contém 1, não há motivo para transformar.
+
+Como alguns municípios têm Y igual a zero e o método exige valores positivos, aplicamos a Y + 1. A potência estimada foi cerca de 0,6, e o intervalo não contém 1: pelo método, valia testar uma transformação. A mais próxima e simples é a raiz quadrada.
+\onde{seção 9, Figura 7.}
+\end{pergunta}
+
+\begin{pergunta}{Quais problemas foram solucionados ou atenuados?}
+Quase nenhum. Reajustamos o modelo com $\sqrt{Y}$ e reavaliamos as suposições: a variância continuou não constante (o ``funil'' por tamanho do município ficou igual) e a normalidade piorou. Faz sentido: a variância muda por causa do número de nascidos, e não da escala de Y. Por isso mantivemos Y original, que além disso é lido em pontos percentuais.
+\onde{seção 9, Tabela 13, Figura 8 e caixa ``Decisão''.}
+\end{pergunta}
+
+%=====================================================================
+\section{Análise de influência}
+%=====================================================================
+
+\begin{pergunta}{Qual a diferença entre observação atípica e influente?}
+Uma observação \textbf{atípica} (outlier) é a que fica longe do que o modelo prevê: tem resíduo grande. Usamos o teste de Bonferroni, que corrige o p-valor por estarmos testando milhares de municípios ao mesmo tempo. Uma observação \textbf{influente} é a que, se for retirada, muda muito o modelo; isso é medido pela distância de Cook.
+
+Tivemos dois municípios atípicos, Rondolândia (MT) e Bannach (PA), e nenhum influente: todas as distâncias de Cook ficaram muito abaixo do limite. Ou seja, os dois atípicos não mudam o modelo.
+\onde{seção 10, Figura 9 e Tabela 14.}
+\end{pergunta}
+
+\begin{pergunta}{A exclusão é necessariamente justificável?}
+Não. Só se justifica excluir uma observação com motivo, como erro de registro. Os dois atípicos são municípios reais e pequenos (menos de 50 nascidos), em que o percentual oscila muito pelo acaso. Tirá-los só por serem diferentes distorceria os dados, e eles nem mudam o modelo. O reajuste sem a observação mais influente é opcional no checklist, e não fizemos porque nenhuma passou do limite.
+\onde{seção 10, últimos itens.}
+\end{pergunta}
+
+%=====================================================================
+\section{Modelo final}
+%=====================================================================
+
+\begin{pergunta}{Como interpretar os coeficientes?}
+Cada leitura é ``em média, comparando municípios iguais nas demais variáveis''. Onde há $x$ e $x^2$, os dois coeficientes são lidos juntos, e o efeito depende de onde se está. Por isso, em vez de ler cada número, mostramos quanto o valor previsto muda quando uma variável vai de um valor baixo a um típico e a um alto, com as outras fixas.
+\begin{itemize}
+  \item \textbf{Renda: o maior efeito.} Mais renda, menos mães adolescentes, e a queda vai perdendo força (forma de U). Na faixa de municípios pobres para típicos, o efeito é bem maior que de típicos para ricos.
+  \item \textbf{Densidade: o segundo maior.} Municípios mais urbanos têm menos mães adolescentes, também com efeito que enfraquece.
+  \item \textbf{Alfabetização:} forma de $\cap$. Mantida a renda, ela só se associa a menos mães adolescentes nos municípios mais alfabetizados (acima de uns 83\%).
+  \item \textbf{\% rural:} com renda e densidade fixas, mais rural acompanha um pouco menos (o sinal oposto ao da regressão simples).
+  \item \textbf{APS:} na prática, mais atenção primária acompanha menos mães adolescentes. Quase todos os municípios estão depois do vértice da parábola.
+  \item \textbf{Médicos:} efeito negativo e pequeno.
+  \item \textbf{População:} com a mesma densidade, municípios maiores têm um pouco mais.
+  \item \textbf{Intercepto:} valor previsto com tudo igual a zero, o que não existe nos dados; não tem interpretação.
+\end{itemize}
+Quando um vértice fica numa região quase sem municípios (renda e densidade), não interpretamos o trecho depois dele.
+\onde{seção 11, Tabela 15 (coeficientes), Tabela 16 (formas e vértices), Tabela 17 (efeitos) e Figura 10 (curvas).}
+\end{pergunta}
+
+\begin{pergunta}{Como interpretar o poder explicativo?}
+O $R^2$ diz que o modelo explica quase metade das diferenças entre os municípios. O $R^2$ ajustado, que desconta o número de termos, é praticamente igual, porque há poucos termos para muitos municípios. O teste F global mostra que o modelo explica mais do que a média. A outra metade vem do que não medimos (educação sexual, acesso a contraceptivos, cultura) e do acaso dos municípios pequenos. O checklist lembra que não se espera um $R^2$ alto; para dados municipais, metade é um bom resultado.
+\onde{seção 11, rodapé da Tabela 15 e parágrafo ``Poder explicativo''.}
+\end{pergunta}
+
+\begin{pergunta}{As inferências são válidas, considerando o diagnóstico?}
+Em boa parte, sim. A forma do modelo está adequada e nenhum município é influente, então os coeficientes são confiáveis. A variância não constante foi tratada com erros-padrão robustos, e as conclusões não mudaram. Ficam duas ressalvas: a dependência entre municípios da mesma região pode deixar os p-valores um pouco otimistas, então resultados perto de 5\% (como o de médicos) pedem cautela; e as previsões para um município isolado não são confiáveis. Os efeitos principais, renda e densidade, são tão fortes que essas ressalvas não os ameaçam.
+\onde{seção 11, último parágrafo.}
+\end{pergunta}
+
+%=====================================================================
+\section{Conclusões}
+%=====================================================================
+
+\begin{pergunta}{O que foi possível concluir sobre o problema investigado?}
+Que a proporção de mães adolescentes está fortemente ligada à renda e à urbanização: municípios mais ricos e mais urbanos têm proporções menores, com efeitos que diminuem nos níveis mais altos. Mantidas essas constantes, mais atenção primária, mais população rural e mais médicos acompanham proporções um pouco menores.
+
+Limitações: é um estudo observacional, então mostra associação e não causa; vale para municípios, e não para cada adolescente; municípios da mesma região se parecem; e algumas escolhas foram do grupo (o corte de 30 nascidos, o log na renda e na população), todas justificadas no relatório. Como próximos passos, ficam incluir a região no modelo e dar mais peso aos municípios com mais nascimentos.
+\onde{seção 12.}
+\end{pergunta}
+
+\end{document}
