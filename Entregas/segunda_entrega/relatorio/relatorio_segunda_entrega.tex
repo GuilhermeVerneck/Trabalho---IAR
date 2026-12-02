@@ -46,7 +46,7 @@
   \item \textbf{Novo tema.} A cobertura vacinal não melhorava com mais variáveis ($R^2$ de no máximo 0,16). Com os microdados do SINASC 2022 (2.561.922 nascidos vivos), calculamos para cada município o \% de nascidos de mães com 10 a 19 anos (12,3\% no Brasil).
   \item \textbf{Dados.} 5.103 municípios com pelo menos 30 nascidos vivos; seis variáveis explicativas da primeira entrega (APS, renda, alfabetização, \% rural, população e densidade). Médicos por mil habitantes foi testada e saiu.
   \item \textbf{Roteiro da professora.} (1) exploração com \cod{corrgram} e \cod{GGally}; (2) modelo quadrático para cada variável; (3) seleção de variáveis (\cod{ols\_step\_all\_possible}, \cod{ols\_step\_both\_p}, \cod{ols\_step\_both\_aic}); (4) VIF.
-  \item \textbf{Modelo final.} $\hat y = 75,02 - 0,0236\,\text{APS} - 8,26\log(\text{renda}) - 0,041\,\text{alfab} - 0,035\,\text{rural} + 0,40\log(\text{pop}) - 1,57\,(\log\text{dens} - 3,30) + 0,16\,(\log\text{dens} - 3,30)^2$.
+  \item \textbf{Modelo final.} $\hat y = 81,96 - 0,0236\,\text{APS} - 8,26\log(\text{renda}) - 0,041\,\text{alfab} - 0,035\,\text{rural} + 0,40\log(\text{pop}) - 2,63\log(\text{dens}) + 0,160\log(\text{dens})^2$.
   \item \textbf{Leitura principal.} Mantidas as demais variáveis constantes, +10\% na renda acompanham $-0,79$ ponto percentual em Y, e dobrar a densidade (na mediana) acompanha $-1,02$ ponto.
   \item \textbf{Suposições.} Normalidade com desvio leve; variância não constante (municípios pequenos) e dependência espacial (regiões), ambas moderadas; nenhum município influente. Com erros-padrão robustos à heterocedasticidade, todos os coeficientes continuam significativos a 5\%.
 \end{itemize}
@@ -191,10 +191,6 @@ Em $\hat y = b_0 + b_1 x + b_2 x^2$:
 
 \begin{conceito}{Como ler um coeficiente de log(x)}
 Em $\hat y = b_0 + b_1 \log(x)$, com log natural: aumentar x em 1\% muda $\hat y$ em cerca de $b_1/100$; aumentar x em 10\% muda $\hat y$ em $b_1 \log(1,1) = 0,0953\,b_1$; dobrar x muda $\hat y$ em $b_1 \log 2 = 0,693\,b_1$. O efeito depende da variação \textbf{percentual}, e não da variação absoluta de x: a curva desce (ou sobe) cada vez mais devagar, mas nunca muda de direção.
-\end{conceito}
-
-\begin{conceito}{Centralizar antes de elevar ao quadrado}
-Usamos $(x - \bar x)^2$ em vez de $x^2$. Sem centralizar, $x$ e $x^2$ são quase a mesma coluna (correlação de 0,94 para o log da densidade), e o VIF dos dois sobe sem que haja problema nos dados: é uma multicolinearidade criada pela própria construção do modelo. Centralizar \textbf{não muda} o ajuste, os valores previstos, o $R^2$ nem o teste de $\beta_2$. Muda só o significado de $\beta_1$, que passa a ser a inclinação \textbf{na média de x}.
 \end{conceito}
 
 \begin{conceito}{Significância estatística não é relevância prática}
@@ -375,7 +371,7 @@ log(dens) & 0,377 & 1,61 & 1,61 & 1,27 \\
 \end{tabular}
 \end{table}
 
-\textbf{Interpretação.} Todos os VIFs estão abaixo de 5. Os maiores são os da alfabetização e da renda, o par com $r = 0,80$. Na regressão auxiliar da renda, as outras 6 variáveis explicam 68,6\% da variação da renda, e a alfabetização é a principal delas (t = 78). O erro-padrão da renda é 78\% maior do que seria sem correlação ($\sqrt{3,18} = 1,78$), mas o coeficiente continua bem estimado (t = $-20,9$). Nenhuma variável precisa sair por causa do VIF. No modelo final, o maior VIF é 4,12 (alfabetização).
+\textbf{Interpretação.} Todos os VIFs estão abaixo de 5. Os maiores são os da alfabetização e da renda, o par com $r = 0,80$. Na regressão auxiliar da renda, as outras 6 variáveis explicam 68,6\% da variação da renda, e a alfabetização é a principal delas (t = 78). O erro-padrão da renda é 78\% maior do que seria sem correlação ($\sqrt{3,18} = 1,78$), mas o coeficiente continua bem estimado (t = $-20,9$). Nenhuma variável precisa sair por causa do VIF. No modelo final, os maiores VIFs são os do log da densidade e do seu quadrado (8,7 e 9,7; ver seção~\ref{sec:final}); entre as demais variáveis, o maior é o da alfabetização (4,1).
 
 %=====================================================================
 \section{Do modelo simples ao múltiplo: por que os coeficientes mudam}\label{sec:simples-multiplo}
@@ -418,7 +414,7 @@ A regressão simples dizia ``municípios rurais têm mais mães adolescentes'', 
 
 \subsection{A curvatura continua quando as outras variáveis estão no modelo?}
 
-Repetimos a pergunta do item 2 dentro do modelo completo, com o \textbf{teste F parcial} de cada termo $(x_j - \bar x_j)^2$ acrescentado ao modelo completo: \cod{anova(modelo\_sem, modelo\_com)}, como no material ``Regressão múltipla: interpretação e VIF''.
+Repetimos a pergunta do item 2 dentro do modelo completo, com o \textbf{teste F parcial} de cada termo $x_j^2$ acrescentado ao modelo completo: \cod{anova(modelo\_sem, modelo\_com)}, como no material ``Regressão múltipla: interpretação e VIF''.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccccc}
@@ -434,7 +430,7 @@ log(pop) & 0,0215 & 0,0006 & 5,8 & 0,016 & $-3,8$ & $+2,8$ \\
 \textbf{log(dens)} & 0,0125 & \textbf{0,0110} & 103,4 & $5\times10^{-24}$ & $-100,6$ & $-94,0$ \\
 \bottomrule
 \end{tabular}
-\caption{O que acontece ao acrescentar cada termo quadrático (centralizado) ao modelo completo.}
+\caption{O que acontece ao acrescentar cada termo quadrático ao modelo completo.}
 \end{table}
 
 \begin{decisao}{Regra do grupo e decisão: curvatura só na renda e na densidade}
@@ -472,22 +468,6 @@ Ainda resta uma curvatura pequena na escala do log: acrescentar $\log(\text{rend
 
 \textbf{A densidade continua com o termo quadrático.} No modelo final, o vértice fica perto de 3.760 hab/km$^2$, com só 27 municípios (0,5\%) acima, e depois dele a curva é praticamente plana (sobe menos de 0,3 ponto até o município mais denso). O termo quadrático só ``entorta'' a reta, sem criar uma subida artificial. Também não há como aplicar o log de novo, porque o log da densidade tem valores negativos (densidades menores que 1 hab/km$^2$).
 
-\subsection{Centralização: mesmo ajuste, VIF diferente}
-
-\begin{table}[H]\centering\small
-\begin{tabular}{lcc}
-\toprule
-Termo & VIF sem centralizar & VIF centralizado \\
-\midrule
-log(dens) & 8,66 & 1,59 \\
-log(dens)$^2$ & 9,76 & 1,25 \\
-demais termos & iguais nas duas versões & \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Sem centralizar, a correlação entre log(dens) e log(dens)$^2$ é 0,936; centralizado, 0,191. O $R^2$ (0,477562) e os valores previstos são idênticos nas duas versões (diferença máxima de $10^{-13}$, erro de arredondamento do computador). A média do log da densidade é 3,30, que corresponde a 27,2 hab/km$^2$ (a média geométrica; a mediana é 26,1).
-
 \subsection{Seleção de novo e retirada de médicos}
 
 Com a renda em log e a densidade com termo quadrático, repetimos a seleção. Médicos perde a significância (p = 0,091, t = $-1,69$) e é, outra vez, a última a entrar em todos os procedimentos.
@@ -506,7 +486,7 @@ O material da professora alerta para não excluir uma variável \emph{só} pelo 
 \end{decisao}
 
 %=====================================================================
-\section{O modelo final}
+\section{O modelo final}\label{sec:final}
 %=====================================================================
 
 \subsection{A saída do R, linha por linha}
@@ -514,22 +494,22 @@ O material da professora alerta para não excluir uma variável \emph{só} pelo 
 \begin{Verbatim}[fontsize=\small, frame=single]
 Call:
 lm(formula = y ~ aps + log_renda + alfab + rural + log_pop +
-    log_dens_c + log_dens_c2, data = base)
+    log_dens + I(log_dens^2), data = base)
 
 Residuals:
      Min       1Q   Median       3Q      Max
 -21.4700  -2.6854  -0.1531   2.6425  20.1858
 
 Coefficients:
-             Estimate Std. Error t value Pr(>|t|)
-(Intercept) 75.019521   1.663862  45.088  < 2e-16 ***
-aps         -0.023575   0.003959  -5.955 2.77e-09 ***
-log_renda   -8.264728   0.301810 -27.384  < 2e-16 ***
-alfab       -0.041004   0.016337  -2.510   0.0121 *
-rural       -0.034861   0.004067  -8.572  < 2e-16 ***
-log_pop      0.398842   0.077416   5.152 2.68e-07 ***
-log_dens_c  -1.573174   0.052696 -29.854  < 2e-16 ***
-log_dens_c2  0.159573   0.017146   9.307  < 2e-16 ***
+               Estimate Std. Error t value Pr(>|t|)
+(Intercept)   81.957164   1.654538  49.535  < 2e-16 ***
+aps           -0.023575   0.003959  -5.955 2.77e-09 ***
+log_renda     -8.264728   0.301810 -27.384  < 2e-16 ***
+alfab         -0.041004   0.016337  -2.510   0.0121 *
+rural         -0.034861   0.004067  -8.572  < 2e-16 ***
+log_pop        0.398842   0.077416   5.152 2.68e-07 ***
+log_dens      -2.627377   0.123102 -21.343  < 2e-16 ***
+I(log_dens^2)  0.159573   0.017146   9.307  < 2e-16 ***
 
 Residual standard error: 4.399 on 5095 degrees of freedom
 Multiple R-squared:  0.4773,  Adjusted R-squared:  0.4766
@@ -541,7 +521,7 @@ F-statistic: 664.6 on 7 and 5095 DF,  p-value: < 2.2e-16
 Parte da saída & O que significa e por que aparece \\
 \midrule
 \endhead
-\cod{Call} & A fórmula ajustada. \cod{log\_dens\_c} $= \log(\text{dens}) - 3,30$ e \cod{log\_dens\_c2} é o seu quadrado, calculado antes (o mesmo que \cod{I(log\_dens\_c\^{}2)}). \\
+\cod{Call} & A fórmula ajustada. \cod{I(log\_dens\^{}2)} é o quadrado do log da densidade, calculado pelo R antes do ajuste. \\
 \cod{Residuals} & Resumo dos resíduos $e_i = y_i - \hat y_i$. Mediana perto de zero e quartis simétricos ($-2,69$ e $+2,64$) indicam resíduos centrados e quase simétricos. Metade dos municípios fica a menos de cerca de 2,7 pontos do previsto. \\
 \cod{Estimate} & Os coeficientes $\hat\beta_j$ (interpretados na seção~\ref{sec:interpretacao}). \\
 \cod{Std. Error} & Erro-padrão de $\hat\beta_j$: quanto a estimativa variaria de amostra para amostra. Depende de $\hat\sigma$, de n, da dispersão de $x_j$ e do VIF. \\
@@ -554,7 +534,9 @@ Parte da saída & O que significa e por que aparece \\
 \bottomrule
 \end{longtable}
 
-\textbf{A saída do \cod{olsrr} (\cod{ols\_regress}) para o mesmo modelo} traz mais medidas. R = 0,691 é a correlação entre $y$ e $\hat y$ (a raiz de $R^2$). MSE = 19,35 é o QMRes, e RMSE = 4,399 é a raiz dele (o mesmo $\hat\sigma$). MAE = 3,38 é o erro absoluto médio. Coef. Var = 30,1\% é $100\,\hat\sigma/\bar y$, o erro típico como fração da média de Y. \textbf{Pred R$^2$ = 0,476} é o $R^2$ calculado prevendo cada município com o modelo ajustado sem ele (validação ``deixa um de fora''). Como é quase igual ao $R^2$, o modelo não está sobreajustado. \textbf{Std. Beta} é o coeficiente padronizado (desvios-padrão de Y por desvio-padrão de x), que permite comparar variáveis de unidades diferentes: log(renda) $-0,55$, log(dens) $-0,38$, \% rural $-0,11$, log(dens)$^2$ $+0,11$, log(pop) $+0,07$, APS $-0,07$ e alfabetização $-0,05$.
+\textbf{A saída do \cod{olsrr} (\cod{ols\_regress}) para o mesmo modelo} traz mais medidas. R = 0,691 é a correlação entre $y$ e $\hat y$ (a raiz de $R^2$). MSE = 19,35 é o QMRes, e RMSE = 4,399 é a raiz dele (o mesmo $\hat\sigma$). MAE = 3,38 é o erro absoluto médio. Coef. Var = 30,1\% é $100\,\hat\sigma/\bar y$, o erro típico como fração da média de Y. \textbf{Pred R$^2$ = 0,476} é o $R^2$ calculado prevendo cada município com o modelo ajustado sem ele (validação ``deixa um de fora''). Como é quase igual ao $R^2$, o modelo não está sobreajustado. \textbf{Std. Beta} é o coeficiente padronizado (desvios-padrão de Y por desvio-padrão de x), que permite comparar variáveis de unidades diferentes: log(renda) $-0,55$, \% rural $-0,11$, log(pop) $+0,07$, APS $-0,07$ e alfabetização $-0,05$. A densidade tem dois termos, log(dens) e log(dens)$^2$, cujos Std. Beta ($-0,64$ e $+0,29$) só podem ser lidos juntos.
+
+\textbf{VIF do modelo final.} APS 1,36; log(renda) 3,94; alfabetização 4,12; \% rural 1,74; log(pop) 1,96; log(dens) 8,66; log(dens)$^2$ 9,74. Todos estão abaixo de 10, o limite do material da professora. Os dois maiores são os da densidade e do seu quadrado: $x$ e $x^2$ andam juntos (a correlação entre eles é 0,94), porque quando o log da densidade cresce, o quadrado dele também cresce. Isso não indica que duas variáveis diferentes medem a mesma coisa.
 
 \subsection{ANOVA: global e sequencial}
 
@@ -581,14 +563,13 @@ Todas as interpretações são ``em média, entre municípios com os mesmos valo
 Termo & $\hat\beta$ (IC 95\%) & Interpretação \\
 \midrule
 \endhead
-Intercepto & 75,02 & Y previsto com todas as variáveis iguais a zero, inclusive renda de R\$ 1 ($\log 1 = 0$) e alfabetização de 0\%. Fora dos dados: \textbf{não tem interpretação prática}; só posiciona o modelo. \\
+Intercepto & 81,96 & Y previsto com todas as variáveis iguais a zero, inclusive renda de R\$ 1 ($\log 1 = 0$) e alfabetização de 0\%. Fora dos dados: \textbf{não tem interpretação prática}; só posiciona o modelo. \\
 APS & $-0,0236$ \newline ($-0,031$; $-0,016$) & +1 ponto percentual de cobertura da APS $\to$ $-0,024$ ponto em Y. \textbf{+10 pontos $\to$ $-0,24$ ponto}. Efeito pequeno, mas consistente em todas as verificações. É a única variável de serviço de saúde que ficou no modelo. \\
 log(renda) & $-8,26$ \newline ($-8,86$; $-7,67$) & +1\% na renda $\to$ $-0,082$ ponto; \textbf{+10\% $\to$ $-0,79$ ponto}; dobrar a renda $\to$ $-5,73$ pontos; ir do percentil 10 (R\$ 654) ao 90 (R\$ 1.824) $\to$ $-8,47$ pontos. Em reais, +R\$ 100 pesa mais num município pobre (de R\$ 600 para R\$ 700: $-1,27$ ponto) que num rico (de R\$ 2.000 para R\$ 2.100: $-0,40$). É a variável de maior efeito padronizado. \\
 Alfabetização & $-0,041$ \newline ($-0,073$; $-0,009$) & +10 pontos percentuais de alfabetização $\to$ $-0,41$ ponto em Y. Pequeno depois de controlar a renda (na regressão simples era $-0,39$ \emph{por ponto}). \\
 \% rural & $-0,035$ \newline ($-0,043$; $-0,027$) & +10 pontos de população rural $\to$ $-0,35$ ponto, comparando municípios com a mesma renda, densidade etc. Na regressão simples o sinal era positivo (seção~\ref{sec:simples-multiplo}). \\
 log(pop) & $+0,40$ \newline ($0,25$; $0,55$) & Dobrar a população, com a mesma densidade (portanto com o dobro da área), $\to$ +0,28 ponto. \\
-log(dens) centrado & $-1,57$ \newline ($-1,68$; $-1,47$) & \textbf{Inclinação na densidade média} (27 hab/km$^2$): multiplicar a densidade por $e \approx 2,72$ $\to$ $-1,57$ ponto; dobrar $\to$ $-1,02$ ponto. \\
-log(dens) centrado$^2$ & $+0,160$ \newline ($0,126$; $0,193$) & $\beta > 0$: U, ou seja, \textbf{o efeito da densidade enfraquece} quando a densidade aumenta. Dobrar a densidade vale $-1,42$ ponto a 4,4 hab/km$^2$ (P10), $-1,02$ a 26 (P50) e $-0,64$ a 151 (P90). A inclinação chega a zero perto de 3.760 hab/km$^2$ (vértice). \\
+log(dens) e log(dens)$^2$ & $-2,63$ e $+0,160$ \newline ($-2,87$; $-2,39$) e ($0,126$; $0,193$) & Os dois termos são lidos \textbf{juntos}. A inclinação no ponto é $-2,63 + 2(0,160)\log(\text{dens})$, que muda com a densidade. Como $\beta_2 > 0$ (parábola em U), \textbf{o efeito da densidade enfraquece} quando a densidade aumenta. Dobrar a densidade vale $-1,42$ ponto a 4,4 hab/km$^2$ (P10), $-1,02$ a 26 (P50) e $-0,64$ a 151 (P90). A inclinação chega a zero perto de 3.760 hab/km$^2$ (vértice). O $-2,63$ sozinho é a inclinação em $\log(\text{dens}) = 0$, isto é, em 1 hab/km$^2$.\\
 \bottomrule
 \end{longtable}
 
@@ -676,8 +657,8 @@ log(renda) & $-8,265$ & 0,302 & 0,309 & 1,02 & $<10^{-16}$ & $<10^{-16}$ \\
 Alfabetização & $-0,041$ & 0,0163 & 0,0174 & 1,07 & 0,012 & 0,019 \\
 \% rural & $-0,0349$ & 0,0041 & 0,0046 & 1,12 & $10^{-17}$ & $2\times10^{-14}$ \\
 log(pop) & $0,399$ & 0,0774 & 0,0739 & 0,95 & $3\times10^{-7}$ & $7\times10^{-8}$ \\
-log(dens) c & $-1,573$ & 0,0527 & 0,0497 & 0,94 & $<10^{-16}$ & $<10^{-16}$ \\
-log(dens) c$^2$ & $0,160$ & 0,0171 & 0,0163 & 0,95 & $2\times10^{-20}$ & $2\times10^{-22}$ \\
+log(dens) & $-2,627$ & 0,1231 & 0,1344 & 1,09 & $7\times10^{-97}$ & $4\times10^{-82}$ \\
+log(dens)$^2$ & $0,160$ & 0,0171 & 0,0163 & 0,95 & $2\times10^{-20}$ & $2\times10^{-22}$ \\
 \bottomrule
 \end{tabular}
 \caption{Erros-padrão usuais (mínimos quadrados) e robustos à heterocedasticidade. Razão = EP robusto / EP usual.}
@@ -707,7 +688,7 @@ COVRATIO & mudança na precisão das estimativas & $|1 - \text{COVRATIO}| > 3p/(
 \end{tabularx}
 \end{table}
 
-\textbf{Nenhum município sozinho muda o modelo.} A maior distância de Cook é 0,027, muito abaixo de 0,918, e o maior |DFBETAS| é 0,39. Os 290 municípios com $|t_i| > 1,96$ são 5,7\% do total, perto dos 5\% esperados por acaso. Os 381 pontos de alavanca são municípios com combinações extremas de x (muito densos, muito ricos ou com APS muito baixa); estar longe da média de x não é problema quando o município segue a tendência. Faxinal do Soturno, que decidia o coeficiente de médicos, deixou de importar quando médicos saiu.
+\textbf{Nenhum município sozinho muda o modelo.} A maior distância de Cook é 0,027, muito abaixo de 0,918, e o maior |DFBETAS| é 0,42. Os 290 municípios com $|t_i| > 1,96$ são 5,7\% do total, perto dos 5\% esperados por acaso. Os 381 pontos de alavanca são municípios com combinações extremas de x (muito densos, muito ricos ou com APS muito baixa); estar longe da média de x não é problema quando o município segue a tendência. Faxinal do Soturno, que decidia o coeficiente de médicos, deixou de importar quando médicos saiu.
 
 %=====================================================================
 \section{Previsão}
@@ -734,10 +715,10 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 %=====================================================================
 
 \begin{enumerate}
-  \item \textbf{O que está associado à proporção de mães adolescentes.} Renda e densidade dominam: são as de maior coeficiente padronizado ($-0,55$ e $-0,38$). Municípios mais ricos e mais urbanos têm proporções menores. Mantidas essas constantes, mais cobertura da APS, mais alfabetização e mais população rural acompanham proporções um pouco menores, e uma população maior (com a mesma densidade), uma proporção um pouco maior.
-  \item \textbf{Reta ou curva.} Sozinhas, todas as variáveis têm termo quadrático significativo, porque com n = 5.103 qualquer curvatura é detectada. No modelo múltiplo, só a curvatura da renda e a da densidade continuaram relevantes. Na renda, a parábola criaria uma subida artificial depois de R\$ 2.500, por isso usamos log(renda); na densidade, ficou o termo quadrático centralizado.
+  \item \textbf{O que está associado à proporção de mães adolescentes.} Renda e densidade dominam: foram as primeiras a entrar em todos os métodos de seleção e, sozinhas, já explicam 40\% da variação. Municípios mais ricos e mais urbanos têm proporções menores. Mantidas essas constantes, mais cobertura da APS, mais alfabetização e mais população rural acompanham proporções um pouco menores, e uma população maior (com a mesma densidade), uma proporção um pouco maior.
+  \item \textbf{Reta ou curva.} Sozinhas, todas as variáveis têm termo quadrático significativo, porque com n = 5.103 qualquer curvatura é detectada. No modelo múltiplo, só a curvatura da renda e a da densidade continuaram relevantes. Na renda, a parábola criaria uma subida artificial depois de R\$ 2.500, por isso usamos log(renda); na densidade, ficou o termo quadrático.
   \item \textbf{Seleção.} No modelo linear, os métodos escolheram as 7 variáveis (o BIC, 6). Depois de ajustar a forma das variáveis, médicos saiu: p = 0,091, excluída pelo BIC e dependente de um único município.
-  \item \textbf{Multicolinearidade.} Todos os VIFs ficaram abaixo de 5.
+  \item \textbf{Multicolinearidade.} Todos os VIFs ficaram abaixo de 10. Os maiores são os do log da densidade e do seu quadrado (8,7 e 9,7), que andam juntos por construção; entre as demais variáveis, o máximo é 4,1.
   \item \textbf{Suposições.} Linearidade razoável; normalidade com desvio leve; variância não constante e dependência espacial moderadas; nenhum município influente. Com erros-padrão robustos à heterocedasticidade, todos os coeficientes continuam significativos a 5\%.
 \end{enumerate}
 
@@ -776,7 +757,7 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 
 \textbf{Por que log na renda e não renda$^2$?} A parábola tem vértice em R\$ 2.500 e depois é obrigada a subir, o que diria que os municípios mais ricos voltam a ter mais mães adolescentes. Só 62 municípios estão nessa faixa, e a subida é um efeito da forma, não dos dados. O log continua descendo cada vez mais devagar, ajusta um pouco melhor e usa um parâmetro a menos (menor AIC e BIC). Usamos o $x^2$ como diagnóstico da curvatura e o log como a melhor forma de representá-la.
 
-\textbf{Por que centralizar o termo quadrático? Muda o resultado?} Não muda o ajuste, os valores previstos, o $R^2$ nem o teste de $x^2$. Sem centralizar, $x$ e $x^2$ têm correlação de 0,94 e o VIF chega a 9,8, uma multicolinearidade criada pela construção do modelo, não pelos dados. Centralizado, cai para 1,3. O coeficiente linear passa a ser a inclinação na média de x.
+\textbf{O VIF do log da densidade e do seu quadrado é perto de 10 (8,7 e 9,7). Isso é um problema?} Não. Os dois estão abaixo de 10, o limite do material da professora. São altos porque $x$ e $x^2$ andam juntos: quando o log da densidade cresce, o quadrado dele também cresce. Isso não quer dizer que duas variáveis diferentes medem a mesma coisa. Fora a densidade, o maior VIF é o da alfabetização (4,1).
 
 \subsection*{Sobre a seleção de variáveis}
 
@@ -802,7 +783,7 @@ O \textbf{IC da média} diz onde está a proporção \emph{média} dos municípi
 
 \textbf{A APS quase não se correlaciona com Y. Por que é significativa no modelo?} A APS é maior nos municípios pequenos e pobres, que têm mais mães adolescentes, e isso esconde a associação. Mantidas renda, densidade etc. constantes, mais APS acompanha menos gravidez na adolescência: +10 pontos de cobertura, $-0,24$ ponto em Y.
 
-\textbf{Qual é a variável mais importante?} A renda e a densidade, pelo coeficiente padronizado ($-0,55$ e $-0,38$, contra no máximo 0,11 em módulo nas demais) e pela estatística t ($-27,4$ e $-29,9$). Não se pode comparar os coeficientes brutos, porque as variáveis têm unidades diferentes.
+\textbf{Qual é a variável mais importante?} A renda e a densidade. No item 3, foram as duas primeiras a entrar em todos os métodos de seleção, e só com elas o $R^2$ já era 0,403, ou 91\% dos 0,445 do modelo completo. No modelo final, a renda tem o maior coeficiente padronizado (Std. Beta $= -0,55$). Não se pode comparar os coeficientes brutos, porque as variáveis têm unidades diferentes.
 
 \textbf{O que é o intercepto de 75?} É o Y previsto com todas as variáveis iguais a zero, inclusive renda de R\$ 1 e alfabetização de 0\%. Está muito fora dos dados e não tem interpretação prática; só posiciona o modelo.
 
