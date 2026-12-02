@@ -1,0 +1,511 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.2}
+
+\newtcolorbox{fizemos}{colback=gray!4, colframe=gray!55!black, fonttitle=\bfseries, title={O que fizemos}, breakable, left=6pt, right=6pt}
+\newtcolorbox{porque}{colback=green!4, colframe=green!40!black, fonttitle=\bfseries, title={Por que}, breakable, left=6pt, right=6pt}
+\newtcolorbox{interpreta}{colback=blue!4, colframe=blue!45!black, fonttitle=\bfseries, title={Como interpretar}, breakable, left=6pt, right=6pt}
+\newtcolorbox{pergunta}{colback=orange!6, colframe=orange!70!black, fonttitle=\bfseries, title={Se perguntarem}, breakable, left=6pt, right=6pt}
+\newtcolorbox{conceito}[1]{colback=blue!4, colframe=blue!45!black, fonttitle=\bfseries, title={#1}, breakable, left=6pt, right=6pt}
+
+\newcommand{\cod}[1]{\texttt{#1}}
+\newcommand{\Q}[1]{\textbf{``#1''}\par}
+
+\title{\textbf{Guia de estudo para a apresentação}\\[0.3em]
+\large Segunda entrega: gravidez na adolescência nos municípios brasileiros\\ Interpretação e justificativa de cada etapa}
+\author{Clara Yumi \and Guilherme Verneck \and Luís Alves \and Marcos Crisp}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Como usar este guia}
+
+Este guia não substitui o relatório nem o notebook: ele explica, em palavras, \textbf{o que cada etapa faz, por que foi feita e como ler o resultado}. Quase não há números aqui. Na apresentação, os números estão nos slides e no notebook; o que precisa estar na cabeça é a lógica.
+
+Cada etapa tem quatro partes: \textbf{O que fizemos}, \textbf{Por que}, \textbf{Como interpretar} e \textbf{Se perguntarem}.
+
+\textbf{Os únicos números que vale decorar:}
+\begin{itemize}
+  \item O $R^2$ foi de cerca de \textbf{0,08} (vacina, primeira entrega) para cerca de \textbf{0,48} (novo tema).
+  \item A análise usa \textbf{5.103 municípios} (os que tiveram pelo menos 30 nascidos vivos em 2022).
+  \item \textbf{+10\% na renda} acompanham cerca de \textbf{$-0,8$ ponto percentual} na proporção de mães adolescentes.
+\end{itemize}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{A história em um minuto}
+%=====================================================================
+
+\begin{enumerate}
+  \item Na primeira entrega, a cobertura vacinal era mal explicada pelas variáveis. Testamos a regressão múltipla e continuou ruim. O problema estava na própria variável (coberturas acima de 100\%).
+  \item Com os dados de nascimentos (SINASC) que já tínhamos, calculamos a proporção de bebês de mães adolescentes em cada município. Ela é bem explicada pelas mesmas variáveis municipais.
+  \item \textbf{Item 1:} olhamos os gráficos e as correlações. Renda, alfabetização e urbanização se destacam; renda e alfabetização andam muito juntas.
+  \item \textbf{Item 2:} testamos uma parábola para cada variável. Todas deram ``significativas'', mas isso acontece porque a amostra é muito grande; o que importa é se a curva muda o ajuste de forma relevante.
+  \item \textbf{Item 3:} os métodos de seleção mantiveram todas as variáveis; só o BIC, mais exigente, tirava uma (médicos).
+  \item \textbf{Item 4:} o VIF mostrou que não há multicolinearidade preocupante.
+  \item Dentro do modelo múltiplo, só a renda e a densidade continuaram curvas. Na renda usamos log, porque a parábola criaria uma subida falsa no fim; na densidade ficou o $x^2$.
+  \item Médicos saiu: deixou de ser significativa e dependia de um único município.
+  \item No modelo final, municípios mais ricos e mais urbanos têm menos mães adolescentes, mantidas as outras características constantes.
+  \item As suposições têm problemas conhecidos e explicáveis (municípios pequenos, vizinhos parecidos), e eles não mudam as conclusões. É associação, não causa.
+\end{enumerate}
+
+%=====================================================================
+\section{Conceitos que sustentam tudo}
+%=====================================================================
+
+\begin{conceito}{Regressão linear múltipla}
+Explica uma variável (Y) com várias variáveis ao mesmo tempo ($x_1, x_2, \dots$). O R escolhe os coeficientes que deixam a soma dos erros ao quadrado a menor possível (mínimos quadrados). Cada coeficiente diz quanto Y muda, em média, quando aquela variável aumenta uma unidade.
+\end{conceito}
+
+\begin{conceito}{``Mantidas as demais constantes''}
+É a frase mais importante da regressão múltipla. O coeficiente de uma variável compara municípios \textbf{iguais nas outras variáveis do modelo} e diferentes só nela. Na regressão simples não há esse controle: o coeficiente mistura o efeito da variável com o das variáveis que andam junto com ela. Por isso os coeficientes mudam (e podem até trocar de sinal) da simples para a múltipla.
+\end{conceito}
+
+\begin{conceito}{Por que um modelo com $x^2$ ou log ainda é ``linear''}
+``Linear'' quer dizer \textbf{linear nos coeficientes}: eles aparecem só somados e multiplicados por colunas de dados. $x^2$ e $\log(x)$ são apenas colunas novas, calculadas antes. O modelo continua sendo ajustado do mesmo jeito. No R, \cod{I(x\^{}2)} manda calcular $x^2$ antes de ajustar.
+\end{conceito}
+
+\begin{conceito}{Como ler um termo quadrático ($x$ e $x^2$ juntos)}
+\begin{itemize}
+  \item \textbf{O sinal do coeficiente de $x^2$ dá a forma.} Positivo: parábola em U (a queda vai perdendo força, ou a subida vai acelerando). Negativo: parábola em $\cap$.
+  \item \textbf{O efeito de x deixa de ser fixo}: depende de onde se está. Por isso $x$ e $x^2$ são sempre lidos \textbf{juntos}; o coeficiente de $x$ sozinho não tem uma leitura útil.
+  \item \textbf{Vértice:} o ponto em que a parábola muda de direção. Depois dele, ela é obrigada a virar. Se quase não há dados depois do vértice, essa virada é uma consequência da forma escolhida, não algo que os dados mostram.
+  \item O \textbf{teste t do coeficiente de $x^2$} responde: existe curvatura?
+\end{itemize}
+\end{conceito}
+
+\begin{conceito}{Como ler um coeficiente de log(x)}
+O efeito passa a ser de \textbf{aumentos percentuais} de x: o mesmo aumento de 10\% tem o mesmo efeito em qualquer nível de x. Em valores absolutos, isso quer dizer que R\$ 100 a mais pesam muito num município pobre e pouco num rico. A curva vai achatando, mas nunca muda de direção (não tem vértice).
+\end{conceito}
+
+\begin{conceito}{Significância estatística não é relevância prática}
+Com mais de 5 mil municípios, os erros-padrão ficam pequenos e quase qualquer efeito, por menor que seja, tem p-valor abaixo de 0,05. O p-valor responde ``o efeito existe?''; não responde ``o efeito importa?''. Por isso, além do p-valor, olhamos quanto o $R^2$ melhora e os gráficos.
+\end{conceito}
+
+\begin{conceito}{Parcimônia}
+Entre dois modelos que explicam quase a mesma coisa, preferimos o mais simples: é mais fácil de interpretar, de defender e menos sujeito a acaso. Vários critérios da seleção (R$^2$ ajustado, AIC, BIC) já embutem essa ideia, penalizando cada variável a mais.
+\end{conceito}
+
+\begin{conceito}{Resíduo}
+A diferença entre o valor observado e o valor que o modelo previu. As suposições do modelo são sobre os erros, que não vemos; por isso as verificamos nos resíduos. O \textbf{resíduo studentizado} é o resíduo dividido pelo seu desvio-padrão, para que todos fiquem na mesma escala: valores além de $\pm 2$ ou $\pm 3$ chamam atenção.
+\end{conceito}
+
+%=====================================================================
+\section{Etapa por etapa}
+%=====================================================================
+
+\subsection{A troca de tema}
+
+\begin{fizemos}
+Antes de trocar, testamos a regressão múltipla com a cobertura vacinal (todas as variáveis, perfil das mães, estados). O $R^2$ continuou baixo. Depois testamos outros indicadores calculados do SINASC (pré-natal, cesáreas, baixo peso, prematuros, mães adolescentes). A proporção de mães adolescentes foi a mais bem explicada.
+\end{fizemos}
+\begin{porque}
+O problema da vacina estava na variável: muitos municípios tinham cobertura acima de 100\%, sinal de erro no registro de doses ou na contagem de nascidos. Mais variáveis não consertam uma resposta com ruído. A nova resposta é um percentual de verdade (entre 0 e 100\%), usa as mesmas variáveis explicativas e é um tema relevante de saúde pública.
+\end{porque}
+\begin{pergunta}
+\Q{Vocês trocaram só para ter um $R^2$ maior?}
+Não só. A cobertura vacinal tinha um problema de medida que nenhuma variável resolveria. A nova resposta é bem medida, aproveita os mesmos dados e é um tema relevante; o $R^2$ maior é consequência disso.
+\end{pergunta}
+
+\subsection{A variável resposta e a base de municípios}
+
+\begin{fizemos}
+Y é o percentual de nascidos vivos de mães com 10 a 19 anos (adolescência, pela definição da OMS), por município de residência da mãe. Usamos só os municípios com \textbf{pelo menos 30 nascidos vivos} no ano.
+\end{fizemos}
+\begin{porque}
+Num município com poucos nascimentos, cada bebê muda muito o percentual (com 10 nascidos, cada bebê vale 10 pontos). Ali, Y mede mais o acaso do que a realidade do município. Com 30, cada bebê vale cerca de 3 pontos.
+\end{porque}
+\begin{pergunta}
+\Q{Esse corte não enviesa o resultado?}
+O corte é pelo \textbf{número de nascimentos}, e não pelo valor de Y; ele não escolhe municípios com proporção alta ou baixa. Os municípios retirados somam uma parcela mínima dos nascimentos do país. O limite de 30 é uma escolha do grupo, e assumimos isso.
+\end{pergunta}
+
+\subsection{As variáveis explicativas}
+
+\begin{fizemos}
+Usamos as variáveis da primeira entrega: cobertura da APS, médicos por mil habitantes, renda per capita, alfabetização, \% de população rural, população e densidade. População e densidade entraram em log desde o início. O pré-natal ficou de fora.
+\end{fizemos}
+\begin{porque}
+\begin{itemize}
+  \item \textbf{Pré-natal fora:} ele é medido nas mesmas mães que Y. Mães adolescentes fazem menos consultas, então ter mais mães adolescentes \emph{produz} menos pré-natal. A relação seria quase automática, com Y explicando x, e não o contrário.
+  \item \textbf{Log em população e densidade:} as duas variam de valores muito pequenos a muito grandes (de cidades de 2 mil habitantes a São Paulo). Na escala original, poucos municípios enormes dominariam o ajuste. Com log, dobrar a população vale o mesmo para uma cidade pequena e para uma grande.
+\end{itemize}
+\end{porque}
+
+\subsection{Item 1: análise exploratória}
+
+\begin{fizemos}
+\cod{corrgram}, \cod{ggpairs} e \cod{ggscatmat} (os comandos do roteiro), gráficos de Y contra cada variável e correlações de Pearson e de Spearman.
+\end{fizemos}
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{corrgram:} cada quadrado é uma correlação. A cor dá o sinal (azul: positiva; vermelho: negativa) e a intensidade dá a força. Na versão com ``pizzas'', quanto mais cheia a pizza, mais forte a correlação. Na versão com elipses, quanto mais estreita a elipse, mais forte.
+  \item \textbf{ggpairs / ggscatmat:} abaixo da diagonal, os gráficos de dispersão; na diagonal, a distribuição de cada variável; acima, o valor da correlação.
+  \item \textbf{Pearson} mede relação em linha reta; \textbf{Spearman} usa só a ordem dos valores e mede se Y sobe ou desce com x, reta ou não. Se os dois são parecidos, a relação é monótona; se o Spearman é bem maior, a relação existe, mas é curva.
+  \item \textbf{O que vimos:} renda e alfabetização são as mais associadas a Y (negativamente); densidade também (negativa) e \% rural (positiva). APS e população quase não se relacionam com Y sozinhas. Renda e alfabetização são muito correlacionadas entre si, o que pede atenção ao VIF.
+  \item Nos gráficos com a curva suave (vermelha), a renda e a densidade descem e achatam, e a alfabetização faz um arco: sinal de que vale testar curvas.
+\end{itemize}
+\end{interpreta}
+
+\subsection{Item 2: a parábola para cada variável}
+
+\begin{fizemos}
+Para cada variável, ajustamos \cod{lm(y \textasciitilde\ x + I(x\^{}2))}, olhamos o \cod{summary} (item 2b pede o p-valor do coeficiente de $x^2$) e verificamos as suposições com o código da primeira entrega (item 2a), comparando a reta e a parábola.
+\end{fizemos}
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{Item 2a:} as suposições de normalidade e de variância constante falham nas duas versões (reta e parábola). A parábola não resolve esses problemas, porque eles não vêm da forma da relação: vêm de Y (percentuais de municípios pequenos variam mais) e da semelhança entre vizinhos. O que a parábola melhora é o padrão dos resíduos contra x: onde a reta deixava um ``arco'', a parábola o remove.
+  \item Em médicos, um único município, com um número de médicos por habitante muito fora do comum, decide sozinho a curvatura (distância de Cook enorme).
+  \item \textbf{Item 2b:} pelo p-valor, todas as parábolas seriam apropriadas, porque com tantos municípios qualquer curvatura é ``significativa''. Olhando também quanto o $R^2$ melhora, os resíduos e onde fica o vértice, a curvatura é relevante na alfabetização, na renda, no \% rural, na população e na densidade; é irrelevante na APS e não confiável em médicos.
+  \item \textbf{Ressalva importante:} cada variável foi analisada sozinha. Uma curva vista assim pode ser ``emprestada'' de outra variável correlacionada. A decisão final é tomada dentro do modelo múltiplo (seção~\ref{sec:curva-mult}).
+\end{itemize}
+\end{interpreta}
+\begin{pergunta}
+\Q{Se o p-valor do $x^2$ deu significativo em todas, por que vocês não colocaram $x^2$ em todas?}
+Porque, com mais de 5 mil municípios, o teste detecta curvaturas minúsculas, que não mudam o modelo na prática. O p-valor diz que a curva existe, não que ela importa. Exigimos também uma melhora relevante no $R^2$, e testamos isso dentro do modelo múltiplo.
+\end{pergunta}
+
+\subsection{Item 3: seleção de variáveis}
+
+\begin{fizemos}
+A partir do modelo com todas as variáveis, rodamos \cod{ols\_step\_all\_possible} (todos os modelos possíveis), \cod{ols\_step\_both\_p} (stepwise pelo p-valor) e \cod{ols\_step\_both\_aic} (stepwise pelo AIC), e conferimos com \cod{step()}, \cod{add1()} e \cod{drop1()}, do material da professora.
+\end{fizemos}
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{Todos os modelos possíveis:} ajusta todas as combinações de variáveis e mostra os critérios de cada uma. Não escolhe sozinho: a decisão é de quem modela.
+  \item \textbf{Stepwise pelo p-valor:} a cada passo entra a variável mais significativa (se passar do limite de entrada) e sai a que ficou pouco significativa (limite de saída).
+  \item \textbf{Stepwise pelo AIC:} igual, mas entra ou sai quem mais melhora o AIC.
+  \item \textbf{O que os critérios medem:} $R^2$ ajustado e AIC equilibram ajuste e número de variáveis; o BIC faz o mesmo, mas cobra mais caro por variável quando há muitos dados; o Cp de Mallows compara com o modelo completo e deve ficar perto do número de parâmetros.
+  \item \textbf{Resultado:} quase todos os critérios ficaram com as 7 variáveis; só o BIC tirava médicos, a última a entrar em todos os métodos. A ordem de entrada foi a mesma em todos: renda e densidade primeiro. As duas, sozinhas, já explicam quase todo o $R^2$ do modelo completo.
+\end{itemize}
+\end{interpreta}
+\begin{pergunta}
+\Q{Por que os métodos não chegam ao mesmo modelo?}
+Porque cada um penaliza de um jeito o número de variáveis. Com muitos dados, o BIC é o mais exigente. O material da professora diz isso: os métodos não precisam concordar, e a decisão final leva em conta parcimônia e contexto.
+\end{pergunta}
+
+\subsection{Item 4: multicolinearidade (VIF)}
+
+\begin{fizemos}
+\cod{vif()} do modelo completo e, como no material da professora, o cálculo pela regressão auxiliar de cada variável contra as outras.
+\end{fizemos}
+\begin{interpreta}
+\begin{itemize}
+  \item O VIF mede o quanto uma variável é explicada pelas outras explicativas. Se ela é quase uma combinação das outras, sobra pouca informação própria para estimar seu efeito, e o erro-padrão do coeficiente aumenta.
+  \item Referência do material: abaixo de 5, aceitável; de 5 a 10, investigar; acima de 10, multicolinearidade elevada.
+  \item \textbf{Resultado:} no modelo completo, todos abaixo de 5. Os maiores eram os de renda e alfabetização, que andam juntas. Nenhuma variável precisou sair por causa do VIF.
+  \item Multicolinearidade não deixa os coeficientes errados; deixa-os menos precisos.
+\end{itemize}
+\end{interpreta}
+
+\subsection{Do modelo simples ao múltiplo: por que os coeficientes mudam}
+
+\begin{fizemos}
+Comparamos, para cada variável, o coeficiente da regressão simples com o do modelo múltiplo (função \cod{extrair} do material da professora) e usamos a identidade que mostra de onde vem a diferença.
+\end{fizemos}
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{\% rural muda de sinal.} Sozinho, mais rural acompanha mais mães adolescentes, porque municípios rurais são mais pobres e menos densos. No modelo múltiplo, comparando municípios com a mesma renda e a mesma densidade, ser mais rural acompanha um pouco \emph{menos} mães adolescentes. A identidade mostra a conta: o coeficiente simples é o múltiplo mais as ``contribuições'' das variáveis que andam junto com o \% rural, principalmente renda e densidade.
+  \item \textbf{População muda de sinal.} Com a densidade fixa no modelo, ter mais população significa ter mais área. O coeficiente compara municípios igualmente densos, mas maiores.
+  \item \textbf{APS fica mais forte.} A APS cobre mais os municípios pequenos e pobres, que têm mais mães adolescentes; isso esconde o efeito dela na regressão simples. Mantidas as outras constantes, mais APS acompanha menos gravidez na adolescência.
+  \item \textbf{Médicos e alfabetização encolhem muito:} boa parte da associação delas com Y era, na verdade, renda e urbanização.
+\end{itemize}
+\end{interpreta}
+
+\subsection{A curvatura dentro do modelo múltiplo}\label{sec:curva-mult}
+
+\begin{fizemos}
+Para cada variável, acrescentamos o termo $x^2$ ao modelo completo e fizemos o teste F parcial (\cod{anova(modelo\_sem, modelo\_com)}), olhando também quanto o $R^2$ melhorava.
+\end{fizemos}
+\begin{porque}
+É a pergunta do item 2 repetida com as outras variáveis presentes. Regra do grupo: só entra curvatura se ela for significativa \textbf{e} melhorar o $R^2$ em pelo menos 0,01 (um ponto percentual).
+\end{porque}
+\begin{interpreta}
+Só a \textbf{renda} e a \textbf{densidade} passaram. O caso mais interessante é a \textbf{alfabetização}: sozinha, tinha a maior curvatura de todas; no modelo múltiplo, ela praticamente some. A curva da alfabetização era ``emprestada'' da renda, com quem anda junto.
+\end{interpreta}
+\begin{pergunta}
+\Q{De onde veio esse limite de 0,01?}
+É uma escolha do grupo, pelo princípio da parcimônia. Com tantos dados, o p-valor, o AIC e o BIC aceitam curvas que melhoram o $R^2$ em 0,001, o que não muda nada na prática. As duas curvaturas que ficaram estão bem acima do limite; as que saíram, bem abaixo.
+\end{pergunta}
+
+\subsection{Renda: parábola ou log?}
+
+\begin{fizemos}
+Comparamos duas formas de deixar a renda curva: renda + renda$^2$ (parábola) e log(renda). Olhamos $R^2$, AIC, BIC e o gráfico das duas curvas.
+\end{fizemos}
+\begin{porque}
+\begin{itemize}
+  \item Onde estão quase todos os municípios, as duas curvas são praticamente iguais.
+  \item A parábola tem vértice; depois dele, ela é obrigada a subir. Isso diria que os municípios mais ricos voltam a ter mais mães adolescentes, mas há pouquíssimos municípios nessa faixa. É efeito da forma, não dos dados.
+  \item O log continua descendo cada vez mais devagar, sem virar, ajusta um pouco melhor e usa um coeficiente a menos (AIC e BIC menores).
+\end{itemize}
+\end{porque}
+\begin{pergunta}
+\Q{Se a professora pediu $x^2$, por que vocês usaram log na renda?}
+Usamos o $x^2$ exatamente como ela pediu, para \textbf{diagnosticar} a curvatura. Ele mostrou que a renda é curva. Depois escolhemos a melhor forma de \textbf{representar} essa curva, comparando as duas pelos critérios do item 3 (AIC e BIC). O log já tinha sido usado na primeira entrega, no pré-natal.
+\end{pergunta}
+
+\subsection{Densidade: o termo quadrático}
+
+\begin{fizemos}
+A densidade (em log) ficou com o termo $x^2$: \cod{log\_dens + I(log\_dens\^{}2)}.
+\end{fizemos}
+\begin{porque}
+Na densidade, o vértice fica numa região quase sem municípios e, depois dele, a curva é praticamente plana. A parábola só ``entorta'' a reta, sem criar uma subida falsa. E não dá para aplicar log de novo, porque o log da densidade já tem valores negativos.
+\end{porque}
+\begin{interpreta}
+O coeficiente de $x^2$ é positivo: \textbf{o efeito da densidade vai enfraquecendo} à medida que a densidade aumenta. Passar de uma área muito rural para uma cidade pequena muda muito a proporção de mães adolescentes; passar de uma cidade média para uma metrópole muda pouco.
+\end{interpreta}
+\begin{pergunta}
+\Q{O VIF do log da densidade e do seu quadrado está perto de 10. É problema?}
+Não. Os dois estão abaixo de 10, o limite do material da professora. São altos porque $x$ e $x^2$ andam juntos: quando um cresce, o outro também cresce. Isso não indica duas variáveis diferentes medindo a mesma coisa. Fora a densidade, os VIFs são baixos.
+
+\Q{O coeficiente do log da densidade sozinho, o que significa?}
+Sozinho, quase nada de útil: ele é a inclinação num ponto (1 hab/km$^2$). Com termo quadrático, $x$ e $x^2$ são sempre lidos juntos, e o efeito depende de onde se está. Por isso mostramos o efeito de dobrar a densidade em três pontos (municípios pouco, médio e muito densos).
+\end{pergunta}
+
+\subsection{A saída de médicos}
+
+\begin{fizemos}
+Repetimos a seleção com a renda em log e a densidade com $x^2$. Médicos perdeu a significância e saiu.
+\end{fizemos}
+\begin{porque}
+Quatro razões juntas:
+\begin{enumerate}
+  \item Com nível de 5\% para entrar e sair (o critério do material de seleção pelo p-valor), ela não entra.
+  \item O BIC a retira; o AIC a manteria por uma diferença mínima.
+  \item Ela praticamente não acrescenta nada ao $R^2$.
+  \item O coeficiente dela depende de um único município, com um número de médicos por habitante dezenas de vezes acima do normal (DFBETAS maior que 1). Uma conclusão que depende de um só município não é sólida.
+\end{enumerate}
+Tirar médicos quase não mexe nos outros coeficientes.
+\end{porque}
+\begin{pergunta}
+\Q{O material diz para não tirar variável só pelo p-valor.}
+Por isso usamos quatro razões, e não só o p-valor.
+
+\Q{E a alfabetização, que o BIC também tiraria?}
+Ela é significativa a 5\% inclusive com erros-padrão robustos, fica pelo stepwise e pelo AIC, e controla o confundimento da renda: como as duas andam juntas, sem a alfabetização parte do efeito da escolaridade seria atribuído à renda.
+\end{pergunta}
+
+\subsection{O modelo final: interpretação de cada coeficiente}
+
+O modelo final tem APS, log(renda), alfabetização, \% rural, log(população), log(densidade) e log(densidade)$^2$. Todas as leituras são ``em média, entre municípios iguais nas demais variáveis''.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}p{12.3cm}}
+\toprule
+Termo & Como ler \\
+\midrule
+\endhead
+Intercepto & Valor previsto com todas as variáveis iguais a zero (inclusive renda de R\$ 1 e alfabetização de 0\%). Isso está fora dos dados: \textbf{não tem interpretação prática}, só posiciona o modelo. \\
+APS (negativo) & Mais cobertura da Atenção Primária acompanha um pouco menos mães adolescentes. Efeito pequeno, mas consistente. É a única variável de serviço de saúde que ficou, e é a que mais se aproxima de uma ação de política pública. \\
+log(renda) (negativo) & \textbf{O efeito mais forte.} Cada aumento percentual da renda reduz a proporção prevista; +10\% na renda $\to$ cerca de $-0,8$ ponto. Em reais, o mesmo valor a mais pesa muito mais num município pobre do que num rico. \\
+Alfabetização (negativo) & Mais alfabetização acompanha um pouco menos mães adolescentes. O efeito é pequeno porque boa parte do que a alfabetização explicaria sozinha já está na renda. \\
+\% rural (negativo) & Entre municípios com a mesma renda e a mesma densidade, ser mais rural acompanha um pouco menos mães adolescentes. Sozinho, o sinal era o contrário. \\
+log(pop) (positivo) & Entre municípios igualmente densos, os mais populosos (e, portanto, maiores em área) têm uma proporção um pouco maior. \\
+log(dens) e log(dens)$^2$ & Lidos juntos: mais densidade (mais urbano) acompanha menos mães adolescentes, e esse efeito vai enfraquecendo à medida que a densidade aumenta. \\
+\bottomrule
+\end{longtable}
+
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{$R^2$ de cerca de 0,48:} o modelo explica quase metade das diferenças entre os municípios. A outra metade vem de fatores que não medimos (educação sexual, acesso a contraceptivos, normas culturais) e do ruído dos municípios pequenos.
+  \item \textbf{Erro-padrão residual ($\hat\sigma$):} o erro típico da previsão para um município, em pontos percentuais.
+  \item \textbf{Teste F global:} testa se o modelo explica alguma coisa além da média. Rejeitado com folga.
+  \item \textbf{Qual variável pesa mais:} renda e densidade. Foram as primeiras a entrar em todos os métodos de seleção e, sozinhas, já explicam a maior parte do que o modelo explica. Não dá para comparar os coeficientes brutos entre si, porque as variáveis têm unidades diferentes; o coeficiente padronizado (\cod{Std. Beta}) do \cod{olsrr} faz essa comparação, e o da renda é o maior.
+\end{itemize}
+\end{interpreta}
+\begin{pergunta}
+\Q{Dá para dizer que aumentar a renda reduz a gravidez na adolescência?}
+Não com estes dados. O estudo é observacional: mostra que municípios mais ricos têm menos mães adolescentes, mantidas as outras variáveis, mas pode haver fatores não medidos por trás das duas coisas. E é ecológico: vale para municípios, não para cada adolescente.
+
+\Q{Um $R^2$ de 0,48 é bom?}
+Para dados municipais observacionais, é um bom resultado: seis características explicam quase metade das diferenças entre mais de 5 mil municípios.
+\end{pergunta}
+
+\subsection{Verificação das suposições}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{8.0cm}}
+\toprule
+Suposição & Como verificamos & O que vimos e o que significa \\
+\midrule
+\endhead
+Linearidade (forma certa) & Resíduos contra os valores ajustados e contra cada variável & A curva dos resíduos fica perto de zero: a forma do modelo está adequada. Resta um leve U na renda, pequeno demais para justificar mais um termo. \\
+Normalidade & Gráfico Q-Q e cinco testes (Shapiro--Wilk, Anderson--Darling, Lilliefors, Cramér--von Mises, Shapiro--Francia) & Os testes rejeitam, mas o desvio é leve (caudas um pouco mais pesadas). Com milhares de municípios, os testes detectam até desvios mínimos, e o teorema central do limite garante que os testes e intervalos dos coeficientes continuam válidos. \\
+Variância constante & Breusch--Pagan, NCV e resíduos por tamanho do município & Rejeitada. Os resíduos são bem mais espalhados nos municípios pequenos: um percentual calculado sobre poucos nascimentos oscila mais. \\
+Independência & Durbin--Watson e resíduos por região & Rejeitada. A ordem dos dados é a do código IBGE, que agrupa municípios do mesmo estado; resíduos vizinhos se parecem. O modelo erra para cima numas regiões e para baixo noutras: há dependência espacial. \\
+Outliers & Teste de Bonferroni & Dois municípios pequenos, compatíveis com o ruído de poucos nascimentos. Não justificam exclusão. \\
+\bottomrule
+\end{longtable}
+
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{O que a variância não constante afeta:} não deixa os coeficientes errados, mas deixa os erros-padrão (e os p-valores) imprecisos. Por isso recalculamos os erros-padrão de forma \textbf{robusta (HC3)}, sem supor variância constante. Os coeficientes são os mesmos; os erros-padrão mudam pouco e todas as variáveis continuam significativas. A heterocedasticidade existe, mas não muda as conclusões.
+  \item \textbf{Box--Cox:} sugeriu transformar Y (algo perto da raiz quadrada). Não transformamos: perderíamos a interpretação em pontos percentuais, e a causa da variância não constante é o número de nascidos, não a escala de Y.
+  \item \textbf{Dependência espacial:} pode deixar os erros-padrão um pouco menores do que deveriam. Incluir a região no modelo é o próximo passo, fora do escopo desta etapa.
+\end{itemize}
+\end{interpreta}
+\begin{pergunta}
+\Q{Os resíduos não são normais. O modelo não vale?}
+Vale. O desvio é leve, e com tantos dados os testes e intervalos dos coeficientes continuam confiáveis. O que mais depende da normalidade é o intervalo de predição para um município isolado.
+
+\Q{O Durbin--Watson não é para séries temporais?}
+É, e por isso explicamos o que ele capta aqui: como a ordem é a do código IBGE, ele mostra que municípios próximos têm resíduos parecidos. Confirmamos isso olhando os resíduos por região.
+\end{pergunta}
+
+\subsection{Influência}
+
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{Alavancagem ($h_{ii}$):} o quanto a combinação de valores de x do município é incomum. Mede o potencial de influência, não a influência.
+  \item \textbf{DFFITS:} quanto o valor previsto do próprio município muda se ele for tirado do ajuste.
+  \item \textbf{DFBETAS:} quanto cada coeficiente muda, em erros-padrão, se o município for tirado. Acima de 1 chama atenção.
+  \item \textbf{Distância de Cook:} a mudança em todos os coeficientes juntos.
+  \item \textbf{COVRATIO:} quanto a precisão das estimativas muda sem o município.
+  \item \textbf{Resultado:} nenhum município passa dos limites de Cook ou de DFBETAS. Muitos municípios aparecem marcados por alavancagem ou COVRATIO, mas esses critérios medem posição e precisão, não mudança nos coeficientes. Nenhum município sozinho muda o modelo.
+\end{itemize}
+\end{interpreta}
+
+\subsection{Previsão}
+
+\begin{interpreta}
+\begin{itemize}
+  \item \textbf{Intervalo de confiança da média:} onde está a proporção \emph{média} dos municípios com um certo perfil. É estreito porque há muitos municípios.
+  \item \textbf{Intervalo de predição:} onde pode cair \emph{um município específico} com esse perfil. É bem mais largo, porque soma a incerteza da média com a variação própria de cada município (a metade que o modelo não explica).
+\end{itemize}
+\end{interpreta}
+
+\subsection{Limitações (para dizer antes que perguntem)}
+
+\begin{itemize}
+  \item \textbf{Associação, não causa:} estudo observacional.
+  \item \textbf{Ecológico:} conclusões sobre municípios, não sobre cada adolescente.
+  \item \textbf{Dependência espacial} e \textbf{variância não constante}: os próximos passos seriam incluir a região e usar mínimos quadrados ponderados pelo número de nascidos.
+  \item \textbf{Y conta só nascidos vivos}, não todas as gestações.
+  \item \textbf{APS de um único mês} (janeiro de 2022).
+  \item O corte de 30 nascidos e o limite de 0,01 no $R^2$ são escolhas do grupo, assumidas e justificadas.
+\end{itemize}
+
+%=====================================================================
+\section{Como ler cada saída do R}
+%=====================================================================
+
+\subsection{\cod{summary(lm(...))}}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.7cm}}
+\toprule
+Parte & O que é \\
+\midrule
+\endhead
+\cod{Call} & A fórmula do modelo. \\
+\cod{Residuals} & Mínimo, quartis e máximo dos resíduos. Mediana perto de zero e quartis simétricos indicam resíduos equilibrados. \\
+\cod{Estimate} & Os coeficientes. \\
+\cod{Std. Error} & O erro-padrão de cada coeficiente: o quanto a estimativa variaria de uma amostra para outra. \\
+\cod{t value} & Coeficiente dividido pelo erro-padrão: a quantos erros-padrão a estimativa está de zero. \\
+\cod{Pr(>|t|)} & p-valor do teste $H_0$: coeficiente $= 0$, \textbf{com as outras variáveis no modelo}. Abaixo de 0,05, o efeito é significativo a 5\%. Os asteriscos só resumem o p-valor. \\
+\cod{Residual standard error} & $\hat\sigma$: o erro típico de previsão, na unidade de Y. Ao lado, os graus de liberdade (número de municípios menos número de coeficientes). \\
+\cod{Multiple R-squared} & $R^2$: fração da variação de Y explicada pelo modelo. \\
+\cod{Adjusted R-squared} & $R^2$ penalizado pelo número de variáveis. \\
+\cod{F-statistic} & Teste F global: o modelo explica algo além da média? \\
+\bottomrule
+\end{longtable}
+
+\subsection{Saídas do \cod{olsrr}}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.7cm}}
+\toprule
+Item & O que é \\
+\midrule
+\endhead
+\cod{ols\_step\_all\_} \cod{possible} & Uma linha por modelo: \cod{N} (número de variáveis), \cod{Predictors} (quais), \cod{R-Square}, \cod{Adj. R-Square} e \cod{Mallow's Cp}. O \cod{plot()} mostra cada critério contra o número de variáveis, marcando o melhor de cada tamanho. \\
+\cod{Stepwise Summary} & Cada passo do stepwise: a variável que entrou (+) ou saiu ($-$) e os critérios depois do passo. \\
+\cod{R} & Correlação entre os valores observados e os previstos (raiz do $R^2$). \\
+\cod{Pred R-Squared} & $R^2$ calculado prevendo cada município com o modelo ajustado sem ele. Se fica perto do $R^2$, o modelo não está ``decorando'' os dados. \\
+\cod{RMSE}, \cod{MSE} & MSE é o quadrado médio dos resíduos; RMSE é a raiz dele (o mesmo $\hat\sigma$). \\
+\cod{MAE} & Erro absoluto médio. \\
+\cod{Coef. Var} & Erro típico como percentual da média de Y. \\
+\cod{AIC}, \cod{SBC}, \cod{SBIC} & Critérios de informação (SBC é o BIC). Menor é melhor; só servem para comparar modelos entre si. \\
+\cod{Std. Beta} & Coeficiente padronizado: permite comparar variáveis com unidades diferentes. \\
+\cod{lower}, \cod{upper} & Intervalo de confiança de 95\% do coeficiente. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Outras saídas}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.7cm}}
+\toprule
+Comando & O que mostra \\
+\midrule
+\endhead
+\cod{anova(m\_menor, m\_maior)} & Teste F parcial: as variáveis a mais no modelo maior melhoram o ajuste? Compara as somas de quadrados dos resíduos (\cod{RSS}). \\
+\cod{anova(m)} & Somas de quadrados \textbf{sequenciais}: cada termo avaliado depois dos que vieram antes na fórmula. A ordem muda o resultado; por isso, para saber se uma variável importa, use o \cod{summary} ou o \cod{drop1}. \\
+\cod{drop1(m, test = "F")} & O que acontece se cada termo sair, com os demais no modelo. \\
+\cod{add1(m, scope, test = "F")} & O que acontece se cada candidata entrar. \\
+\cod{step(...)\$anova} & O caminho do stepwise pelo AIC (ou pelo BIC, com \cod{k = log(n)}). \\
+\cod{vif(m)} & O VIF de cada variável. \\
+\cod{coeftest(m, vcov = vcovHC(...))} & Os mesmos coeficientes, com erros-padrão robustos à variância não constante. \\
+\cod{confint(m)} & Intervalos de confiança dos coeficientes. \\
+\cod{predict(..., "confidence")} & Previsão com intervalo para a média. \\
+\cod{predict(..., "prediction")} & Previsão com intervalo para um novo município. \\
+\cod{outlierTest(m)} & Os resíduos mais extremos, com o p-valor corrigido por Bonferroni (multiplicado pelo número de municípios). \\
+\cod{influence.} \cod{measures(m)} & DFBETAS de cada coeficiente (\cod{dfb.}), DFFITS, COVRATIO, distância de Cook e alavancagem (\cod{hat}), com marcação de quem passa dos limites. \\
+\cod{boxCox(m)} & Curva de verossimilhança para cada potência $\lambda$ de Y. Se o intervalo em torno do máximo contém 1, não é preciso transformar Y. \\
+\bottomrule
+\end{longtable}
+
+\needspace{10\baselineskip}
+\subsection{Testes de suposições: hipótese nula e leitura}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{7.5cm}}
+\toprule
+Teste & $H_0$ & Se rejeitar (p < 0,05) \\
+\midrule
+\endhead
+Shapiro--Wilk, Shapiro--Francia, Anderson--Darling, Lilliefors, Cramér--von Mises & Os erros são normais & Há desvio da normalidade. Com n grande, olhar o tamanho do desvio (Q-Q, assimetria, curtose). \\
+Breusch--Pagan, NCV & A variância dos erros é constante & Há heterocedasticidade: os erros-padrão usuais ficam imprecisos. \\
+Durbin--Watson & Não há autocorrelação & Resíduos vizinhos na ordem dos dados se parecem. Estatística perto de 2 = sem autocorrelação; abaixo de 2 = autocorrelação positiva. \\
+Teste t de um coeficiente & O coeficiente é zero & A variável tem efeito, com as outras no modelo. \\
+Teste F global & Todos os coeficientes são zero & O modelo explica algo além da média. \\
+Teste F parcial & Os coeficientes extras são zero & As variáveis extras melhoram o ajuste. \\
+\bottomrule
+\end{longtable}
+
+%=====================================================================
+\section{Frases prontas}
+%=====================================================================
+
+\begin{itemize}
+  \item ``O coeficiente compara municípios iguais nas outras variáveis do modelo.''
+  \item ``Com tantos municípios, quase tudo é significativo; por isso olhamos também se o efeito muda o modelo na prática.''
+  \item ``Um modelo com $x^2$ continua linear: linear nos coeficientes.''
+  \item ``Com termo quadrático, $x$ e $x^2$ são lidos juntos; o efeito depende de onde se está.''
+  \item ``Usamos o $x^2$ para diagnosticar a curvatura e escolhemos a melhor forma de representá-la pelos critérios de seleção.''
+  \item ``A parábola da renda subiria no fim sem dados para isso; o log desce cada vez mais devagar, sem virar.''
+  \item ``Médicos saiu por quatro razões, não só pelo p-valor.''
+  \item ``A heterocedasticidade não muda os coeficientes; com erros-padrão robustos, as conclusões se mantêm.''
+  \item ``O Durbin--Watson, aqui, mostra que municípios vizinhos se parecem.''
+  \item ``É associação, não causa, e vale para municípios, não para pessoas.''
+\end{itemize}
+
+\end{document}
