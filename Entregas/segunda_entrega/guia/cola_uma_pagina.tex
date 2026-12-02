@@ -1,0 +1,82 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[brazil]{babel}
+\usepackage[margin=1.25cm, top=1.1cm, bottom=1.1cm]{geometry}
+\usepackage{amsmath}
+\usepackage{icomma}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.2em}
+\setlength{\columnsep}{0.6cm}
+\setlist{itemsep=0.05em, topsep=0.1em, leftmargin=1.1em, parsep=0pt}
+\titleformat{\section}{\normalsize\bfseries\color{blue!50!black}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0.45em}{0.15em}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+\begin{document}
+\normalsize
+
+{\large\textbf{Cola de uma página: segunda entrega (RLM)}}\hfill Gravidez na adolescência nos municípios, 2022
+
+\textbf{Pergunta:} que características dos municípios acompanham uma proporção maior ou menor de bebês de mães de 10 a 19 anos, \emph{mantidas as demais constantes}? \textbf{Resposta:} renda e urbanização (densidade). Municípios mais ricos e mais urbanos têm menos mães adolescentes. O modelo explica cerca de metade das diferenças ($R^2 \approx 0,48$; na vacina era 0,08).
+
+\begin{multicols}{2}
+
+\section{As decisões e o porquê}
+\begin{enumerate}[leftmargin=1.3em]
+  \item \textbf{Trocamos o tema:} a vacina tinha coberturas acima de 100\% (erro de medida); nem a regressão múltipla resolvia.
+  \item \textbf{Só municípios com 30+ nascidos:} com poucos nascimentos, cada bebê muda muito o percentual. O corte é pelo número de nascidos, não pelo valor de Y.
+  \item \textbf{Pré-natal fora:} é medido nas mesmas mães que Y; seria Y explicando x.
+  \item \textbf{Log em população e densidade:} vão de muito pequenas a enormes; com log, dobrar vale o mesmo em qualquer tamanho.
+  \item \textbf{Item 2 (parábolas):} todo $x^2$ deu significativo porque a amostra é enorme. Significativo $\neq$ importante: olhamos também o ganho de $R^2$.
+  \item \textbf{Item 3 (seleção):} quase todos os critérios mantêm as 7 variáveis; só o BIC, mais exigente, tira médicos. Renda e densidade entram primeiro em todos.
+  \item \textbf{Item 4 (VIF):} todos abaixo de 5 no modelo completo; sem multicolinearidade preocupante.
+  \item \textbf{Curva no modelo múltiplo:} só renda e densidade continuam curvas (regra: significativa e ganho de $R^2 \geq 0,01$). A curva da alfabetização sumia: era emprestada da renda.
+  \item \textbf{Renda em log, não renda$^2$:} a parábola subiria depois do vértice, numa faixa quase sem municípios. O log desce cada vez mais devagar, sem virar, e tem AIC/BIC menores.
+  \item \textbf{Médicos saiu:} não significativa a 5\%, o BIC tira, não acrescenta $R^2$ e dependia de um único município (DFBETAS $>1$).
+\end{enumerate}
+
+\section{Como ler o modelo final}
+Sempre: ``em média, entre municípios iguais nas outras variáveis''.
+\begin{itemize}
+  \item \textbf{Renda (log, $-$):} efeito mais forte. +10\% de renda $\to$ cerca de $-0,8$ ponto.
+  \item \textbf{Densidade ($x$ e $x^2$, lidos juntos):} mais urbano, menos mães adolescentes; o efeito enfraquece em densidades altas ($x^2$ positivo = U).
+  \item \textbf{APS ($-$):} mais atenção primária, um pouco menos. Única variável de serviço de saúde.
+  \item \textbf{Alfabetização ($-$):} efeito pequeno; quase tudo já está na renda.
+  \item \textbf{\% rural ($-$):} sozinho era $+$; com renda e densidade fixas, vira $-$.
+  \item \textbf{População ($+$):} com a densidade fixa, mais população = mais área.
+  \item \textbf{Intercepto:} sem interpretação (todas as variáveis em zero, fora dos dados).
+\end{itemize}
+
+\section{Suposições}
+\begin{itemize}
+  \item \textbf{Linearidade:} resíduos sem padrão. OK.
+  \item \textbf{Normalidade:} rejeitada, mas o desvio é leve; com n grande, os testes dos coeficientes continuam válidos.
+  \item \textbf{Variância constante:} rejeitada (municípios pequenos variam mais). Não muda os coeficientes; com erros-padrão robustos (HC3), tudo continua significativo.
+  \item \textbf{Independência:} Durbin--Watson rejeita; como a ordem é a do código IBGE, mostra que vizinhos se parecem (dependência espacial).
+  \item \textbf{Influência:} nenhum município sozinho muda o modelo.
+\end{itemize}
+
+\section{Respostas rápidas}
+\begin{itemize}
+  \item \textbf{Modelo com $x^2$ é linear?} Sim, linear nos coeficientes; $x^2$ é só mais uma coluna.
+  \item \textbf{Como ler $x^2$?} O sinal dá a forma (U ou $\cap$); o efeito de x muda conforme x; vértice $= -b_1/(2b_2)$.
+  \item \textbf{Por que log na renda se ela pediu $x^2$?} O $x^2$ diagnosticou a curva; AIC e BIC escolheram a melhor forma de representá-la.
+  \item \textbf{VIF da densidade perto de 10?} Abaixo de 10; $x$ e $x^2$ andam juntos por construção.
+  \item \textbf{Variável mais importante?} Renda e densidade: entram primeiro na seleção e já explicam a maior parte.
+  \item \textbf{Alfabetização tem p = 0,19 na \cod{anova()}?} Ela é sequencial (só recebe o que sobrou depois da renda); no \cod{summary}, com todas as variáveis, é significativa.
+  \item \textbf{IC × intervalo de predição:} o IC é para a média de municípios com um perfil (estreito); o de predição, para um município (largo).
+  \item \textbf{$R^2$ ajustado / Pred $R^2$:} penaliza variáveis / prevê municípios fora do ajuste. Iguais ao $R^2$ $\to$ sem sobreajuste.
+  \item \textbf{Mais renda causa menos gravidez?} Não dá para dizer: é observacional e ecológico (municípios, não pessoas).
+\end{itemize}
+
+\section{Limitações}
+Associação, não causa; vale para municípios; vizinhos parecidos; só nascidos vivos; APS de um mês. Próximos passos: incluir região e ponderar pelo número de nascidos.
+
+\end{multicols}
+\end{document}
